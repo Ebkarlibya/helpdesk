@@ -155,8 +155,8 @@
    "type": "Link"
   }
  ],
- "modified": "2025-06-09 11:36:55.531742",
- "modified_by": "Administrator",
+ "modified": "2026-10-11 09:41:28.087678",
+ "modified_by": "a.algryanee@ebkar.ly",
  "module": "Helpdesk",
  "name": "Helpdesk",
  "number_cards": [],
@@ -164,8 +164,18 @@
  "parent_page": "",
  "public": 1,
  "quick_lists": [],
- "roles": [],
- "sequence_id": 1.0,
+ "roles": [
+  {
+   "role": "ETS Ticket Assignment Manager"
+  },
+  {
+   "role": "HD Ticket Assigner"
+  },
+  {
+   "role": "HD First line support"
+  }
+ ],
+ "sequence_id": 2.0,
  "shortcuts": [
   {
    "color": "Grey",

@@ -10,6 +10,9 @@
   "image",
   "customer_name",
   "domain",
+  "column_break_fhfk",
+  "customer_profile",
+  "customer_name_1",
   "references_tab",
   "contact_html"
  ],
@@ -22,7 +25,7 @@
   {
    "fieldname": "customer_name",
    "fieldtype": "Data",
-   "label": "Customer Name",
+   "label": "HD Account Name",
    "unique": 1
   },
   {
@@ -41,16 +44,34 @@
    "fieldname": "contact_html",
    "fieldtype": "HTML",
    "label": "Contact HTML"
+  },
+  {
+   "fieldname": "column_break_fhfk",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "customer_profile",
+   "fieldtype": "Link",
+   "label": "Customer Profile",
+   "options": "Customer Profile"
+  },
+  {
+   "fetch_from": "customer_profile.related_customer_name",
+   "fieldname": "customer_name_1",
+   "fieldtype": "Data",
+   "label": "Customer Name",
+   "read_only": 1
   }
  ],
+ "grid_page_length": 50,
  "image_field": "image",
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-12-08 00:00:52.219212",
+ "modified": "2026-11-14 08:42:22.096980",
  "modified_by": "Administrator",
  "module": "Helpdesk",
  "name": "HD Customer",
- "naming_rule": "Expression (old style)",
+ "naming_rule": "Expression",
  "owner": "Administrator",
  "permissions": [
   {
@@ -90,6 +111,8 @@
    "write": 1
   }
  ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": []

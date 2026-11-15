@@ -7,6 +7,7 @@ from pypika import Criterion, Order
 
 from helpdesk.consts import DEFAULT_TICKET_TEMPLATE
 from helpdesk.helpdesk.doctype.hd_form_script.hd_form_script import get_form_script
+from helpdesk.helpdesk.doctype.hd_settings.helpers import get_rendered_banner_msg
 from helpdesk.helpdesk.doctype.hd_ticket_template.api import get_fields_meta
 from helpdesk.helpdesk.doctype.hd_ticket_template.api import get_one as get_template
 from helpdesk.utils import StatusEnum, agent_only, check_permissions, get_customer, is_agent
@@ -492,3 +493,30 @@ def duplicate_ticket(ticket_doc, subject):
     new_ticket.insert(ignore_permissions=True)
 
     return new_ticket.name
+
+
+@frappe.whitelist()
+def show_outside_hours_banner(ticket_name: str):
+    show_banner_settings = frappe.db.get_single_value(
+        "HD Settings", "enable_outside_hours_banner"
+    )
+    if not show_banner_settings:
+        return {"show": False}
+
+    ticket = frappe.get_doc("HD Ticket", ticket_name)
+    sla = ticket.get_sla()
+    if not sla:
+        return {"show": False}
+
+    from frappe.utils import getdate
+    is_outside = (
+        getdate() in sla.get_holidays()
+        or not sla.is_working_time(now_datetime(), sla.get_working_hours())
+    )
+
+    if is_outside and not ticket.first_responded_on:
+        banner_data = get_rendered_banner_msg(ticket_name)
+        return {"msg": banner_data.get("banner_msg"), "show": True}
+
+    return {"show": False}
+

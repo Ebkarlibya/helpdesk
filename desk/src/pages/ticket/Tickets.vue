@@ -51,12 +51,49 @@
       v-model="viewDialog"
       @update="(view, action) => handleView(view, action)"
     />
+
+    <!-- Bulk Reply Modal -->
+    <Dialog
+      v-model="showBulkReplyModal"
+      :options="{
+        title: 'Bulk Reply (' + listSelections.size + ' tickets)',
+        size: 'xl',
+      }"
+    >
+      <template #body-content>
+        <div class="flex flex-col gap-3 py-1">
+          <Textarea
+            v-model="bulkReplyMessage"
+            placeholder="Type your reply message to be sent to all selected tickets..."
+            :rows="6"
+            class="w-full text-sm"
+            dir="auto"
+          />
+          <div class="text-xs text-gray-500">
+            This message will be sent as an agent reply to all selected tickets and update their status.
+          </div>
+        </div>
+      </template>
+      <template #actions>
+        <div class="flex items-center justify-end gap-2">
+          <Button label="Cancel" @click="showBulkReplyModal = false" />
+          <Button
+            variant="solid"
+            theme="gray"
+            :loading="bulkReplyLoading"
+            :disabled="!bulkReplyMessage?.trim()"
+            :label="'Send to ' + listSelections.size + ' ticket(s)'"
+            @click="handleBulkReplySubmit"
+          />
+        </div>
+      </template>
+    </Dialog>
   </div>
 </template>
 
 <script setup lang="ts">
 import { h, ref, computed, reactive, onMounted } from "vue";
-import { Badge, Tooltip, call, usePageMeta, FeatherIcon } from "frappe-ui";
+import { Badge, Tooltip, call, usePageMeta, FeatherIcon, Dialog, Textarea, Button } from "frappe-ui";
 import { useRouter, useRoute } from "vue-router";
 import {
   EditIcon,
@@ -101,7 +138,21 @@ const showExportModal = ref(false);
 const { textColorMap } = useTicketStatusStore();
 
 const listSelections = ref(new Set());
+const showBulkReplyModal = ref(false);
+const bulkReplyMessage = ref("");
+const bulkReplyLoading = ref(false);
+
 const selectBannerActions = [
+  {
+    label: "Reply",
+    icon: "message-square",
+    onClick: (selections: Set<string>) => {
+      listSelections.value = new Set(selections);
+      bulkReplyMessage.value = "";
+      showBulkReplyModal.value = true;
+    },
+    condition: () => !isCustomerPortal.value,
+  },
   {
     label: "Export",
     icon: "download",
@@ -133,6 +184,35 @@ const selectBannerActions = [
     condition: () => !isCustomerPortal.value && isManager,
   },
 ];
+
+async function handleBulkReplySubmit() {
+  if (!bulkReplyMessage.value?.trim() || !listSelections.value.size) return;
+
+  bulkReplyLoading.value = true;
+  try {
+    await call("helpdesk.api.ticket.bulk_reply", {
+      ticket_ids: Array.from(listSelections.value),
+      message: bulkReplyMessage.value,
+    });
+    createToast({
+      title: "Bulk reply sent successfully",
+      icon: "check",
+      iconClasses: "text-ink-green-3",
+    });
+    showBulkReplyModal.value = false;
+    bulkReplyMessage.value = "";
+    reset(true);
+  } catch (err: any) {
+    createToast({
+      title: "Failed to send bulk reply",
+      text: err.message || "An error occurred",
+      icon: "x",
+      iconClasses: "text-red-600",
+    });
+  } finally {
+    bulkReplyLoading.value = false;
+  }
+}
 
 function handleTicketDelete(hide: Function) {
   capture("bulk_delete");

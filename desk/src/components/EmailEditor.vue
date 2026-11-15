@@ -176,6 +176,22 @@ console.log(doc);
 
 const newEmail = useStorage("emailBoxContent" + doc.value.name, "");
 const attachments = ref([]);
+const agentSignature = ref("");
+
+async function loadAgentSignature() {
+  try {
+    const info = await call("helpdesk.api.auth.get_current_user_email_info");
+    if (info && info.email_signature) {
+      agentSignature.value = info.email_signature;
+      if (!newEmail.value || isContentEmpty(newEmail.value)) {
+        newEmail.value = "<p><br></p>" + info.email_signature;
+      }
+    }
+  } catch (err) {
+    console.warn("Could not load agent email signature:", err);
+  }
+}
+
 const emailEmpty = computed(() => {
   return isContentEmpty(newEmail.value);
 });
@@ -308,13 +324,13 @@ function addToReply(
 }
 
 function resetState() {
-  newEmail.value = null;
+  newEmail.value = agentSignature.value ? "<p><br></p>" + agentSignature.value : null;
   attachments.value = [];
 }
 
 function handleDiscard() {
   attachments.value = [];
-  newEmail.value = null;
+  newEmail.value = agentSignature.value ? "<p><br></p>" + agentSignature.value : null;
 
   ccEmailsClone.value = [];
   bccEmailsClone.value = [];
@@ -336,6 +352,7 @@ defineExpose({
 });
 
 onMounted(() => {
+  loadAgentSignature();
   setTimeout(() => {
     document.querySelectorAll("[contenteditable].tiptap").forEach(el => el.dir = "auto")
   })

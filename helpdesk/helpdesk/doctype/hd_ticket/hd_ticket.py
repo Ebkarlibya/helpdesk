@@ -166,7 +166,12 @@ class HDTicket(Document):
                 "ETMS ERP Site",
                 filters=[
                     ["name", "=", self.ehda_etms_erp_site],
-                    # ["ehda_related_hd_customer", "in", customers]
+                ],
+                fieldname="ehda_related_hd_customer",
+            ) or frappe.db.get_value(
+                "ETMS ERP Site",
+                filters=[
+                    ["etms_erp_site_name", "=", self.ehda_etms_erp_site],
                 ],
                 fieldname="ehda_related_hd_customer",
             )

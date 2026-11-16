@@ -13,6 +13,7 @@
   "column_break_fhfk",
   "customer_profile",
   "customer_name_1",
+  "support_subscription_status",
   "references_tab",
   "contact_html"
  ],
@@ -53,7 +54,8 @@
    "fieldname": "customer_profile",
    "fieldtype": "Link",
    "label": "Customer Profile",
-   "options": "Customer Profile"
+   "options": "Customer Profile",
+   "search_index": 1
   },
   {
    "fetch_from": "customer_profile.related_customer_name",
@@ -61,14 +63,27 @@
    "fieldtype": "Data",
    "label": "Customer Name",
    "read_only": 1
+  },
+  {
+   "default": "Not Subscribed",
+   "fieldname": "support_subscription_status",
+   "fieldtype": "Select",
+   "label": "Support Subscription Status",
+   "options": "Not Subscribed\nActive\nNear Expiry\nExpired\nSuspended"
   }
  ],
  "grid_page_length": 50,
  "image_field": "image",
  "index_web_pages_for_search": 1,
- "links": [],
- "modified": "2026-11-14 08:42:22.096980",
- "modified_by": "Administrator",
+ "links": [
+  {
+   "group": "Support Syatem Users",
+   "link_doctype": "Support System User Profile",
+   "link_fieldname": "hd_customer"
+  }
+ ],
+ "modified": "2026-11-16 09:34:46.563375",
+ "modified_by": "a.taher@ebkar.ly",
  "module": "Helpdesk",
  "name": "HD Customer",
  "naming_rule": "Expression",

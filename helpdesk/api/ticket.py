@@ -6,12 +6,28 @@ from helpdesk.utils import agent_only
 
 @frappe.whitelist()
 @agent_only
-def bulk_reply(ticket_ids: list, message: str, attachments: list | None = None):
-    if not ticket_ids:
+def bulk_reply(
+    ticket_ids: list,
+    message: str,
+    attachments: list | None = None,
+    include_signature: bool = True,
+):
+    if not ticket_ids or not message:
         return
 
     # dedupe but keep the order the agent picked.
     ticket_ids = list(dict.fromkeys(ticket_ids))
+
+    # Append agent signature if requested and available
+    final_message = message
+    if include_signature:
+        user_signature = frappe.db.get_value("User", frappe.session.user, "email_signature")
+        if user_signature and user_signature.strip() and user_signature not in message:
+            if "<p>" in message or "<br>" in message:
+                final_message = f"{message}<br><br>{user_signature}"
+            else:
+                formatted_msg = message.replace("\n", "<br>")
+                final_message = f"{formatted_msg}<br><br>{user_signature}"
 
     # Check every ticket before writing anything
     tickets = []
@@ -24,7 +40,7 @@ def bulk_reply(ticket_ids: list, message: str, attachments: list | None = None):
     for doc in tickets:
         try:
             doc.reply_via_agent(
-                message, to=doc.raised_by, attachments=attachments or []
+                final_message, to=doc.raised_by, attachments=attachments or []
             )
         except Exception as e:
             frappe.log_error(

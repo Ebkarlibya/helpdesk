@@ -69,8 +69,16 @@
             class="w-full text-sm"
             dir="auto"
           />
-          <div class="text-xs text-gray-500">
-            This message will be sent as an agent reply to all selected tickets and update their status.
+          <div class="flex items-center justify-between text-xs text-gray-500">
+            <span>This message will be sent as an agent reply to all selected tickets and update their status.</span>
+            <label v-if="agentSignature" class="flex items-center gap-1.5 cursor-pointer text-gray-700 font-medium">
+              <input type="checkbox" v-model="includeSignatureInBulk" class="rounded text-blue-600" />
+              Include signature
+            </label>
+          </div>
+          <div v-if="includeSignatureInBulk && agentSignature" class="p-2.5 bg-gray-50 border border-gray-200 rounded text-xs text-gray-600">
+            <span class="font-medium text-gray-700 block mb-1">Preview Signature:</span>
+            <div v-html="agentSignature" dir="auto"></div>
           </div>
         </div>
       </template>
@@ -141,6 +149,20 @@ const listSelections = ref(new Set());
 const showBulkReplyModal = ref(false);
 const bulkReplyMessage = ref("");
 const bulkReplyLoading = ref(false);
+const agentSignature = ref("");
+const includeSignatureInBulk = ref(true);
+
+async function loadAgentSignatureForBulk() {
+  if (agentSignature.value) return;
+  try {
+    const res = await call("helpdesk.api.auth.get_current_user_email_info");
+    if (res?.email_signature) {
+      agentSignature.value = res.email_signature;
+    }
+  } catch (e) {
+    console.error("Failed to fetch user email signature:", e);
+  }
+}
 
 const selectBannerActions = [
   {
@@ -150,6 +172,7 @@ const selectBannerActions = [
       listSelections.value = new Set(selections);
       bulkReplyMessage.value = "";
       showBulkReplyModal.value = true;
+      loadAgentSignatureForBulk();
     },
     condition: () => !isCustomerPortal.value,
   },
@@ -193,6 +216,7 @@ async function handleBulkReplySubmit() {
     await call("helpdesk.api.ticket.bulk_reply", {
       ticket_ids: Array.from(listSelections.value),
       message: bulkReplyMessage.value,
+      include_signature: includeSignatureInBulk.value,
     });
     createToast({
       title: "Bulk reply sent successfully",

@@ -71,6 +71,10 @@ class HDTicket(Document):
         self.validate_ticket_type()
         self.validate_status_transition()
         self.set_last_replay_by()
+        if self.is_new():
+            self.raised_outside_working_hours = (
+                self.is_currently_outside_working_hours()
+            )
 
     def before_save(self):
         self.apply_sla()
@@ -746,6 +750,20 @@ class HDTicket(Document):
         """
         if sla := frappe.get_last_doc("HD Service Level Agreement", {"name": self.sla}):
             sla.apply(self)
+
+    def get_sla(self):
+        if not self.sla:
+            return None
+        return frappe.get_doc("HD Service Level Agreement", self.sla)
+
+    def is_currently_outside_working_hours(self):
+        """Return True if today is a holiday or now is outside this SLA's working hours."""
+        sla = self.get_sla()
+        if not sla:
+            return False
+        if frappe.utils.getdate() in sla.get_holidays():
+            return True
+        return not sla.is_working_time(frappe.utils.now_datetime(), sla.get_working_hours())
 
     # `on_communication_update` is a special method exposed from `Communication` doctype.
     # It is called when a communication is updated. Beware of changes as this effectively

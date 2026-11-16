@@ -28,6 +28,10 @@
   "column_break_iarl",
   "auto_close_tickets",
   "auto_close_after_days",
+  "section_break_ylvs",
+  "enable_outside_hours_banner",
+  "outside_working_hours_message",
+  "column_break_fzef",
   "workflow_tab",
   "skip_email_workflow",
   "instantly_send_email",
@@ -281,6 +285,31 @@
    "fieldtype": "Int",
    "label": "Auto-close after (Days)",
    "mandatory_depends_on": "auto_close_tickets"
+  },
+  {
+   "fieldname": "section_break_ylvs",
+   "fieldtype": "Section Break",
+   "label": "Outside Working Hours"
+  },
+  {
+   "default": "0",
+   "description": "Let customers know they're raising a ticket outside working hours, and when they can expect a reply.",
+   "fieldname": "enable_outside_hours_banner",
+   "fieldtype": "Check",
+   "label": "Enable outside hours banner"
+  },
+  {
+   "fieldname": "column_break_fzef",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Thanks for reaching out \ud83d\udc4b. This ticket was created outside our working hours. You can expect the next response by {{ next_working_day }}.",
+   "depends_on": "enable_outside_hours_banner",
+   "fieldname": "outside_working_hours_message",
+   "fieldtype": "Small Text",
+   "label": "Custom Outside Working Hours Message",
+   "mandatory_depends_on": "eval: doc.enable_outside_hours_banner",
+   "placeholder": "Add your Custom Message here"
   }
  ],
  "grid_page_length": 50,

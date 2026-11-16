@@ -24,6 +24,7 @@
   "service_level_section",
   "sla",
   "response_by",
+  "raised_outside_working_hours",
   "cb",
   "agreement_status",
   "resolution_by",
@@ -452,6 +453,14 @@
    "fieldtype": "Link",
    "label": "Reason of Closing",
    "options": "HD Reason of Ticket Close"
+  },
+  {
+   "default": "0",
+   "fieldname": "raised_outside_working_hours",
+   "fieldtype": "Check",
+   "label": "Ticket raised outside working hours",
+   "read_only": 1,
+   "set_only_once": 1
   }
  ],
  "grid_page_length": 50,

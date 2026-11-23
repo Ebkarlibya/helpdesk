@@ -13,7 +13,10 @@ from frappe.desk.form.assign_to import get as get_assignees
 from frappe.model.document import Document
 from frappe.permissions import add_permission, update_permission_property
 from frappe.query_builder import Order
-from helpdesk.helpdesk.doctype.hd_ticket.tele_notify import notify_tele_status, notify_tele_replay
+from helpdesk.helpdesk.doctype.hd_ticket.tele_notify import (
+    notify_tele_status,
+    notify_tele_replay,
+)
 from pypika.functions import Count
 from pypika.queries import Query
 from pypika.terms import Criterion
@@ -99,7 +102,7 @@ class HDTicket(Document):
         pre_doc = self.get_doc_before_save()
 
         if self.status == StatusEnum.workInProgress:
-            if (pre_doc and pre_doc.status != StatusEnum.workInProgress):
+            if pre_doc and pre_doc.status != StatusEnum.workInProgress:
                 agents = self.get_assigned_agents()
                 if agents:
                     for agent in agents:
@@ -108,7 +111,6 @@ class HDTicket(Document):
         # skip inset
         if pre_doc and pre_doc.status != self.status:
             notify_tele_status(self)
-
 
         self.handle_ticket_activity_update()
         self.remove_assignment_if_not_in_team()
@@ -183,13 +185,39 @@ class HDTicket(Document):
             #     self.customer = customers[0]
 
     def set_priority(self):
+        def _resolve(p):
+            if not p:
+                return None
+            if frappe.db.exists("HD Ticket Priority", p):
+                return p
+            return frappe.db.get_value(
+                "HD Ticket Priority",
+                {"name": ["like", f"{p}%"]},
+                "name",
+            )
+
         if self.priority:
+            resolved = _resolve(self.priority)
+            if resolved:
+                self.priority = resolved
             return
-        self.priority = (
-            frappe.get_cached_value("HD Ticket Type", self.ticket_type, "priority")
-            or frappe.get_cached_value("HD Settings", "HD Settings", "default_priority")
-            or DEFAULT_TICKET_PRIORITY
+
+        priority = (
+            frappe.get_cached_value("HD Settings", "HD Settings", "default_priority")
         )
+        resolved = _resolve(priority)
+        if not resolved:
+            sla_default = frappe.db.get_value(
+                "HD Service Level Agreement", {"enabled": 1}, "default_priority"
+            )
+            resolved = _resolve(sla_default) or _resolve(DEFAULT_TICKET_PRIORITY)
+
+        if not resolved:
+            resolved = frappe.db.get_value(
+                "HD Ticket Priority", {}, "name", order_by="integer_value desc"
+            )
+
+        self.priority = resolved
 
     def set_first_responded_on(self):
         old_status = (
@@ -205,8 +233,9 @@ class HDTicket(Document):
             self.first_responded_on = (
                 self.first_responded_on or frappe.utils.now_datetime()
             )
+
     def set_last_replay_by(self):
-        if(is_agent(frappe.session.user)):
+        if is_agent(frappe.session.user):
             self.last_replay_by = "Support"
         elif is_admin(frappe.session.user):
             self.last_replay_by = "Support"
@@ -243,7 +272,9 @@ class HDTicket(Document):
             pre_doc = self.get_doc_before_save()
 
             if pre_doc.status == StatusEnum.closed:
-                frappe.throw("Cannot Interact with closed ticket, Please make new ticket")
+                frappe.throw(
+                    "Cannot Interact with closed ticket, Please make new ticket"
+                )
 
             # if self.status == StatusEnum.cancelled:
             #     frappe.throw(f"Status ({ StatusEnum.cancelled }) is deprecated and will be removed soon, Please Use (Close) Instead.")
@@ -396,7 +427,9 @@ class HDTicket(Document):
         return bool(int(skip))
 
     def instantly_send_email(self):
-        check: str = (frappe.get_value("HD Settings", None, "instantly_send_email") or "0")
+        check: str = (
+            frappe.get_value("HD Settings", None, "instantly_send_email") or "0"
+        )
         return bool(int(check))
 
     @frappe.whitelist()
@@ -768,7 +801,9 @@ class HDTicket(Document):
             return False
         if frappe.utils.getdate() in sla.get_holidays():
             return True
-        return not sla.is_working_time(frappe.utils.now_datetime(), sla.get_working_hours())
+        return not sla.is_working_time(
+            frappe.utils.now_datetime(), sla.get_working_hours()
+        )
 
     # `on_communication_update` is a special method exposed from `Communication` doctype.
     # It is called when a communication is updated. Beware of changes as this effectively
@@ -784,7 +819,9 @@ class HDTicket(Document):
         # If communication is outgoing, it must be a reply from agent
         if c.sent_or_received == "Sent":
             # Set first response date if not set already
-            self.first_responded_on = ( self.first_responded_on or frappe.utils.now_datetime() )
+            self.first_responded_on = (
+                self.first_responded_on or frappe.utils.now_datetime()
+            )
 
             if frappe.db.get_single_value("HD Settings", "auto_update_status"):
                 # hd plus (need check) comm replied
@@ -1072,7 +1109,10 @@ def close_tickets_after_n_days():
                 WHERE t.status = %(target_status)s
                 AND c.communication_date < DATE_SUB(NOW(), INTERVAL %(days_threshold)s DAY)
             """,
-            {"days_threshold": days_threshold, "target_status": StatusEnum.awaitingCustomerInfo},
+            {
+                "days_threshold": days_threshold,
+                "target_status": StatusEnum.awaitingCustomerInfo,
+            },
             pluck="t.name",
         )
         or []

@@ -109,17 +109,11 @@ async def send_tele_msg(hd_ticket: Document, token: str, chat_id: str, text: str
         frappe.log_error("ETMS HD Addons", frappe.get_traceback())
 
 def notify_tele(hd_ticket: Document, chat_id: str, msg: str):
-    # try:
+    try:
         settings = get_settings()
-        if settings.enable_sending_telegram_notifications:
+        if settings and settings.get("enable_sending_telegram_notifications"):
             token = settings.get_password('tele_notify_bot_token')
-            asyncio.run(send_tele_msg(hd_ticket, token, chat_id, msg))
-        # url = f"https://api.telegram.org/bot{settings.get_password('tele_notify_bot_token')}/sendMessage?chat_id={chat_id}&text={msg}&parse_mode=MarkdownV2"
-        print(msg)
-        # print(url)
-        # res = requests.get(url)
-        # resJson = res.json()
-
-        # print(resJson)
-    # except Exception as e:
-    #     print(e)
+            if token:
+                asyncio.run(send_tele_msg(hd_ticket, token, chat_id, msg))
+    except Exception as e:
+        frappe.log_error(frappe.get_traceback(), "Telegram Notification Error")

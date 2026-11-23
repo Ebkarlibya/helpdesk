@@ -25,6 +25,7 @@
   "allow_anyone_to_create_tickets",
   "is_feedback_mandatory",
   "auto_update_status",
+  "generic_agent_name",
   "column_break_iarl",
   "auto_close_tickets",
   "auto_close_after_days",
@@ -267,6 +268,13 @@
    "fieldname": "is_feedback_mandatory",
    "fieldtype": "Check",
    "label": "Make feedback mandatory"
+  },
+  {
+   "default": "فريق الدعم",
+   "description": "Generic username displayed to customers when agents reply to tickets",
+   "fieldname": "generic_agent_name",
+   "fieldtype": "Data",
+   "label": "Generic Agent Name (for Customers)"
   },
   {
    "fieldname": "column_break_iarl",

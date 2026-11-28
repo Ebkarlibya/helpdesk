@@ -7,13 +7,15 @@
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
+  "section_break_xvvt",
   "image",
   "customer_name",
   "domain",
   "column_break_fhfk",
+  "related_site",
+  "related_site_name",
   "customer_profile",
   "customer_name_1",
-  "support_subscription_status",
   "references_tab",
   "contact_html"
  ],
@@ -51,6 +53,7 @@
    "fieldtype": "Column Break"
   },
   {
+   "fetch_from": "related_site.related_customer",
    "fieldname": "customer_profile",
    "fieldtype": "Link",
    "label": "Customer Profile",
@@ -65,24 +68,29 @@
    "read_only": 1
   },
   {
-   "default": "Not Subscribed",
-   "fieldname": "support_subscription_status",
-   "fieldtype": "Select",
-   "label": "Support Subscription Status",
-   "options": "Not Subscribed\nActive\nNear Expiry\nExpired\nSuspended"
+   "fieldname": "section_break_xvvt",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "related_site",
+   "fieldtype": "Link",
+   "label": "Related Site",
+   "options": "ETMS ERP Site",
+   "search_index": 1
+  },
+  {
+   "fetch_from": "related_site.etms_erp_site_name",
+   "fieldname": "related_site_name",
+   "fieldtype": "Data",
+   "label": "Related Site Name",
+   "read_only": 1
   }
  ],
  "grid_page_length": 50,
  "image_field": "image",
  "index_web_pages_for_search": 1,
- "links": [
-  {
-   "group": "Support Syatem Users",
-   "link_doctype": "Support System User Profile",
-   "link_fieldname": "hd_customer"
-  }
- ],
- "modified": "2026-11-16 09:34:46.563375",
+ "links": [],
+ "modified": "2026-11-17 21:25:51.482654",
  "modified_by": "a.taher@ebkar.ly",
  "module": "Helpdesk",
  "name": "HD Customer",

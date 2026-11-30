@@ -1,11 +1,11 @@
 <template>
-  <div class="rounded p-3 shadow">
+  <div class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm transition-shadow focus-within:border-gray-300 focus-within:shadow-md sm:p-5">
     <FTextEditor
       ref="e"
       :extensions="[PreserveVideoControls]"
       v-bind="$attrs"
       :editor-class="[
-        'prose-f max-h-64 max-w-none overflow-auto my-4 min-h-[5rem',
+        'prose-f my-4 min-h-[12rem] max-h-[55vh] max-w-none overflow-auto leading-7',
         getFontFamily(modelValue),
       ]"
       bubble-menu
@@ -30,13 +30,13 @@
         <div class="flex flex-col gap-2">
           <slot name="bottom-top" />
           <div
-            class="flex flex-col space-y-1.5 overflow-auto sm:flex-row sm:justify-between"
+            class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
           >
-            <div class="flex items-center gap-1">
+            <div class="flex min-w-0 flex-wrap items-center gap-1.5">
               <TextEditorFixedMenu :buttons="fixedMenu" />
               <slot name="bottom-left" />
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center justify-end gap-2">
               <Button
                 label="Discard"
                 theme="gray"

@@ -95,6 +95,17 @@ class HDTicket(Document):
         publish_event("helpdesk:list-update", {"name": self.name})
         if self.get("description"):
             self.create_communication_via_contact(self.description, new_ticket=True)
+        self.enqueue_ai_analysis(apply_triage=True)
+
+    def enqueue_ai_analysis(self, apply_triage=False):
+        if self.flags.ai_analysis_enqueued:
+            return
+        from helpdesk.api.ai import enqueue_ticket_analysis, is_ai_automation_enabled
+
+        if not is_ai_automation_enabled():
+            return
+        self.flags.ai_analysis_enqueued = True
+        enqueue_ticket_analysis(self.name, apply_triage=apply_triage)
 
     def on_update(self):
         # flake8: noqa
@@ -834,6 +845,8 @@ class HDTicket(Document):
         notify_tele_replay(self, c)
         # Save the ticket, allowing for hooks to run.
         self.save()
+        if c.sent_or_received == "Received":
+            self.enqueue_ai_analysis()
 
     def attach_file_with_doc(self, doctype, docname, file_url):
         file_doc = frappe.new_doc("File")

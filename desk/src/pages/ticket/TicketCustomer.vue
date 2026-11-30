@@ -41,10 +41,10 @@
         <TicketCustomerTemplateFields v-if="isMobileView" />
 
         <TicketConversation class="grow" />
-        <div class="m-5" @keydown.ctrl.enter.capture.stop="sendEmail" @keydown.meta.enter.capture.stop="sendEmail">
+        <div class="m-3 sm:m-4" @keydown.ctrl.enter.capture.stop="sendEmail" @keydown.meta.enter.capture.stop="sendEmail">
           <TicketTextEditor v-if="showEditor" ref="editor" v-model:attachments="attachments"
-            v-model:content="editorContent" v-model:expand="isExpanded" :placeholder="placeholder" autofocus
-            @clear="() => (isExpanded = false)">
+            v-model:content="editorContent" v-model:expand="isExpanded" :placeholder="placeholder"
+            doctype="HD Ticket" :docname="props.ticketId" autofocus @clear="() => (isExpanded = false)">
             <template #bottom-right>
               <Button label="Send" theme="gray" variant="solid" :disabled="$refs.editor?.editor.isEmpty || send.loading"
                 :loading="send.loading" @click="sendEmail" />

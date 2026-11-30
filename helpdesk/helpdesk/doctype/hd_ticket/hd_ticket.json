@@ -68,6 +68,10 @@
   "feedback_text",
   "feedback",
   "feedback_extra",
+  "ai_section",
+  "ai_summary",
+  "ai_sentiment",
+  "ai_last_analyzed_on",
   "meta_tab"
  ],
  "fields": [
@@ -461,6 +465,34 @@
    "label": "Ticket raised outside working hours",
    "read_only": 1,
    "set_only_once": 1
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "ai_section",
+   "fieldtype": "Section Break",
+   "label": "AI Insights"
+  },
+  {
+   "fieldname": "ai_summary",
+   "fieldtype": "Long Text",
+   "label": "AI Summary",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "ai_sentiment",
+   "fieldtype": "Select",
+   "label": "AI Customer Sentiment",
+   "no_copy": 1,
+   "options": "Positive\nNeutral\nNegative\nFrustrated",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ai_last_analyzed_on",
+   "fieldtype": "Datetime",
+   "label": "AI Last Analyzed On",
+   "no_copy": 1,
+   "read_only": 1
   }
  ],
  "grid_page_length": 50,

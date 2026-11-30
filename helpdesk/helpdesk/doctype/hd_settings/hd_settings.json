@@ -37,6 +37,11 @@
   "skip_email_workflow",
   "instantly_send_email",
   "column_break_aomm",
+  "ai_tab",
+  "ai_automation_section",
+  "enable_ai_automation",
+  "ai_escalation_priority",
+  "enable_ai_telegram_notifications",
   "branding_tab",
   "images_column",
   "brand_logo",
@@ -318,6 +323,39 @@
    "label": "Custom Outside Working Hours Message",
    "mandatory_depends_on": "eval: doc.enable_outside_hours_banner",
    "placeholder": "Add your Custom Message here"
+  },
+  {
+   "fieldname": "ai_tab",
+   "fieldtype": "Tab Break",
+   "label": "AI"
+  },
+  {
+   "fieldname": "ai_automation_section",
+   "fieldtype": "Section Break",
+   "label": "AI Automation"
+  },
+  {
+   "default": "0",
+   "description": "Analyze new tickets and incoming customer replies in the background. New tickets also receive AI ticket type, priority and team suggestions.",
+   "fieldname": "enable_ai_automation",
+   "fieldtype": "Check",
+   "label": "Enable automatic ticket analysis and triage"
+  },
+  {
+   "depends_on": "enable_ai_automation",
+   "description": "Optional priority applied when AI detects a frustrated customer.",
+   "fieldname": "ai_escalation_priority",
+   "fieldtype": "Link",
+   "label": "Frustrated customer escalation priority",
+   "options": "HD Ticket Priority"
+  },
+  {
+   "default": "0",
+   "depends_on": "enable_ai_automation",
+   "description": "Send a Telegram alert to the customer's configured group when frustration is detected.",
+   "fieldname": "enable_ai_telegram_notifications",
+   "fieldtype": "Check",
+   "label": "Send frustrated customer alerts to Telegram"
   }
  ],
  "grid_page_length": 50,

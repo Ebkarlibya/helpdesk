@@ -7,9 +7,17 @@ from pypika import Criterion, Order
 
 from helpdesk.consts import DEFAULT_TICKET_TEMPLATE
 from helpdesk.helpdesk.doctype.hd_form_script.hd_form_script import get_form_script
+from helpdesk.helpdesk.doctype.hd_settings.helpers import get_rendered_banner_msg
 from helpdesk.helpdesk.doctype.hd_ticket_template.api import get_fields_meta
 from helpdesk.helpdesk.doctype.hd_ticket_template.api import get_one as get_template
-from helpdesk.utils import StatusEnum, agent_only, check_permissions, get_customer, is_agent
+from helpdesk.utils import (
+    StatusEnum,
+    agent_only,
+    check_permissions,
+    get_customer,
+    get_generic_agent_name,
+    is_agent,
+)
 
 
 @frappe.whitelist()
@@ -90,10 +98,21 @@ def get_one(name, is_customer_portal=False):
 
         ticket.update(**data)
 
+    is_customer_view = bool(is_customer_portal) or (not _is_agent)
+    if is_customer_view:
+        ticket["_assign"] = None
+
+    contact_email = contact.get("email_id") if isinstance(contact, dict) else None
+
     return {
         **ticket,
         "comments": get_comments(name),
-        "communications": get_communications(name),
+        "communications": get_communications(
+            name,
+            is_customer_view=is_customer_view,
+            ticket_raised_by=ticket.get("raised_by"),
+            ticket_contact_email=contact_email,
+        ),
         "contact": contact,
         "history": get_history(name),
         "tags": get_tags(name),
@@ -144,7 +163,12 @@ def get_assignee(_assign: str):
     return get_user_info_for_avatar(j.pop())
 
 
-def get_communications(ticket: str):
+def get_communications(
+    ticket: str,
+    is_customer_view: bool = False,
+    ticket_raised_by: str = None,
+    ticket_contact_email: str = None,
+):
     QBCommunication = frappe.qb.DocType("Communication")
     communications = (
         frappe.qb.from_(QBCommunication)
@@ -163,9 +187,42 @@ def get_communications(ticket: str):
         .orderby(QBCommunication.creation, order=Order.asc)
         .run(as_dict=True)
     )
+
+    generic_name = None
+    brand_logo = None
+    if is_customer_view:
+        generic_name = get_generic_agent_name()
+        try:
+            brand_logo = frappe.db.get_single_value("HD Settings", "brand_logo")
+        except Exception:
+            brand_logo = None
+
     for idx, c in enumerate(communications):
         c.attachments = get_attachments("Communication", c.name)
-        c.user = get_user_info_for_avatar(c.sender)
+
+        if is_customer_view:
+            # Check if this communication was sent by the customer or by support/agent
+            is_from_customer = (
+                (ticket_raised_by and c.sender == ticket_raised_by)
+                or (ticket_contact_email and c.sender == ticket_contact_email)
+                or (frappe.session.user and c.sender == frappe.session.user)
+                or (not is_agent(c.sender))
+            )
+
+            if is_from_customer:
+                c.user = get_user_info_for_avatar(c.sender)
+            else:
+                c.sender = generic_name
+                c.user = {
+                    "name": generic_name,
+                    "full_name": generic_name,
+                    "first_name": generic_name,
+                    "last_name": "",
+                    "email": "",
+                    "user_image": brand_logo,
+                }
+        else:
+            c.user = get_user_info_for_avatar(c.sender)
 
         if idx == len(communications) - 1:
             c.isLastEmail = True
@@ -492,3 +549,30 @@ def duplicate_ticket(ticket_doc, subject):
     new_ticket.insert(ignore_permissions=True)
 
     return new_ticket.name
+
+
+@frappe.whitelist()
+def show_outside_hours_banner(ticket_name: str):
+    show_banner_settings = frappe.db.get_single_value(
+        "HD Settings", "enable_outside_hours_banner"
+    )
+    if not show_banner_settings:
+        return {"show": False}
+
+    ticket = frappe.get_doc("HD Ticket", ticket_name)
+    sla = ticket.get_sla()
+    if not sla:
+        return {"show": False}
+
+    from frappe.utils import getdate
+    is_outside = (
+        getdate() in sla.get_holidays()
+        or not sla.is_working_time(now_datetime(), sla.get_working_hours())
+    )
+
+    if is_outside and not ticket.first_responded_on:
+        banner_data = get_rendered_banner_msg(ticket_name)
+        return {"msg": banner_data.get("banner_msg"), "show": True}
+
+    return {"show": False}
+

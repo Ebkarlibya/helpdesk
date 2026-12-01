@@ -37,12 +37,10 @@
             </Button>
           </template>
         </FileUploader>
-        <!-- Speech-to-Text: replaces description content with transcript -->
         <SttButton
           :doctype="props.doctype"
           :docname="props.docname"
-          @update:modelValue="(text) => $emit('update:content', text)"
-          @error="(msg) => createToast({ title: msg, icon: 'x', iconClasses: 'text-red-600' })"
+          @transcribed="insertTranscript"
         />
       </span>
     </template>
@@ -56,7 +54,7 @@
       <slot name="bottom-right" />
     </template>
   </HTextEditor>
-  <div v-else class="flex w-full cursor-pointer items-center gap-2 rounded bg-gray-100 px-3.5 py-2 hover:bg-gray-200"
+  <div v-else class="flex w-full cursor-pointer items-center gap-2 rounded-lg border border-transparent bg-gray-100 px-4 py-3 shadow-sm transition-colors hover:border-gray-200 hover:bg-gray-200"
     @click="() => $emit('update:expand', !expand)">
     <UserAvatar :name="authStore.userName" :image="authStore.userImage" size="sm" />
     <span class="text-base text-gray-700">
@@ -101,6 +99,13 @@ defineEmits<E>();
 const e = ref(null);
 const editor = computed(() => e.value.editor);
 const authStore = useAuthStore();
+
+function insertTranscript(text: string) {
+  const currentEditor = e.value?.editor;
+  if (!currentEditor) return;
+  const separator = currentEditor.getText().trimEnd() ? " " : "";
+  currentEditor.chain().focus("end").insertContent(separator + text).run();
+}
 defineExpose({
   editor,
 });

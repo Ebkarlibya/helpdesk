@@ -11,7 +11,8 @@ from frappe.utils.safe_exec import get_safe_globals
 from frappe.utils.telemetry import capture as _capture
 from pypika import Criterion
 
-class StatusEnum():
+
+class StatusEnum:
     new = "New"
     underReview = "Under Review"
     awaitingCustomerInfo = "Awaiting Customer Info"
@@ -22,6 +23,7 @@ class StatusEnum():
     resolved = "Resolved"
     closed = "Closed"
     cancelled = "Cancelled"
+
 
 def build_status_emoji(status: str):
     if status == StatusEnum.new:
@@ -60,22 +62,21 @@ def build_status_emoji(status: str):
         return f"{StatusEnum.closed}"
         # return f"{StatusEnum.closed} 📕"
 
-
     elif status == StatusEnum.cancelled:
         return f"{StatusEnum.cancelled}"
         # return f"{StatusEnum.cancelled} 📕"
+
 
 def build_rate_emoji_stars(rate: float):
     total_rate = 5
 
     user_rate = int(rate * 5)
 
-    
-
     rate_stars = "⭐" * user_rate
     remaining_stars = "-" * (total_rate - user_rate)
 
     return f"{rate_stars} {remaining_stars}"
+
 
 def check_permissions(doctype, parent):
     user = frappe.session.user
@@ -110,10 +111,9 @@ def is_agent(user: str = None) -> bool:
     """
     user = user or frappe.session.user
     return (
-        is_admin()
+        is_admin(user)
         or "Agent Manager" in frappe.get_roles(user)
         or "Agent" in frappe.get_roles(user)
-        or bool(frappe.db.exists("HD Agent", {"name": user}))
     )
 
 
@@ -226,3 +226,19 @@ def agent_only(fn):
         return fn(*args, **kwargs)
 
     return wrapper
+
+
+def get_generic_agent_name() -> str:
+    """
+    Returns the generic agent name configured in HD Settings for customer-facing display.
+    Falls back to 'فريق الدعم' if not configured or field does not exist yet.
+    """
+    try:
+        meta = frappe.get_meta("HD Settings")
+        if meta.has_field("generic_agent_name"):
+            val = frappe.db.get_single_value("HD Settings", "generic_agent_name")
+            if val and str(val).strip():
+                return str(val).strip()
+    except Exception:
+        pass
+    return "فريق الدعم"

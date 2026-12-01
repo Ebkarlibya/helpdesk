@@ -25,13 +25,23 @@
   "allow_anyone_to_create_tickets",
   "is_feedback_mandatory",
   "auto_update_status",
+  "generic_agent_name",
   "column_break_iarl",
   "auto_close_tickets",
   "auto_close_after_days",
+  "section_break_ylvs",
+  "enable_outside_hours_banner",
+  "outside_working_hours_message",
+  "column_break_fzef",
   "workflow_tab",
   "skip_email_workflow",
   "instantly_send_email",
   "column_break_aomm",
+  "ai_tab",
+  "ai_automation_section",
+  "enable_ai_automation",
+  "ai_escalation_priority",
+  "enable_ai_telegram_notifications",
   "branding_tab",
   "images_column",
   "brand_logo",
@@ -265,6 +275,13 @@
    "label": "Make feedback mandatory"
   },
   {
+   "default": "فريق الدعم",
+   "description": "Generic username displayed to customers when agents reply to tickets",
+   "fieldname": "generic_agent_name",
+   "fieldtype": "Data",
+   "label": "Generic Agent Name (for Customers)"
+  },
+  {
    "fieldname": "column_break_iarl",
    "fieldtype": "Column Break"
   },
@@ -281,6 +298,64 @@
    "fieldtype": "Int",
    "label": "Auto-close after (Days)",
    "mandatory_depends_on": "auto_close_tickets"
+  },
+  {
+   "fieldname": "section_break_ylvs",
+   "fieldtype": "Section Break",
+   "label": "Outside Working Hours"
+  },
+  {
+   "default": "0",
+   "description": "Let customers know they're raising a ticket outside working hours, and when they can expect a reply.",
+   "fieldname": "enable_outside_hours_banner",
+   "fieldtype": "Check",
+   "label": "Enable outside hours banner"
+  },
+  {
+   "fieldname": "column_break_fzef",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Thanks for reaching out \ud83d\udc4b. This ticket was created outside our working hours. You can expect the next response by {{ next_working_day }}.",
+   "depends_on": "enable_outside_hours_banner",
+   "fieldname": "outside_working_hours_message",
+   "fieldtype": "Small Text",
+   "label": "Custom Outside Working Hours Message",
+   "mandatory_depends_on": "eval: doc.enable_outside_hours_banner",
+   "placeholder": "Add your Custom Message here"
+  },
+  {
+   "fieldname": "ai_tab",
+   "fieldtype": "Tab Break",
+   "label": "AI"
+  },
+  {
+   "fieldname": "ai_automation_section",
+   "fieldtype": "Section Break",
+   "label": "AI Automation"
+  },
+  {
+   "default": "0",
+   "description": "Analyze new tickets and incoming customer replies in the background. New tickets also receive AI ticket type, priority and team suggestions.",
+   "fieldname": "enable_ai_automation",
+   "fieldtype": "Check",
+   "label": "Enable automatic ticket analysis and triage"
+  },
+  {
+   "depends_on": "enable_ai_automation",
+   "description": "Optional priority applied when AI detects a frustrated customer.",
+   "fieldname": "ai_escalation_priority",
+   "fieldtype": "Link",
+   "label": "Frustrated customer escalation priority",
+   "options": "HD Ticket Priority"
+  },
+  {
+   "default": "0",
+   "depends_on": "enable_ai_automation",
+   "description": "Send a Telegram alert to the customer's configured group when frustration is detected.",
+   "fieldname": "enable_ai_telegram_notifications",
+   "fieldtype": "Check",
+   "label": "Send frustrated customer alerts to Telegram"
   }
  ],
  "grid_page_length": 50,

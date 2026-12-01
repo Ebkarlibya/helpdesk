@@ -101,6 +101,8 @@
     <button
       type="button"
       :title="buttonTitle"
+      :aria-label="buttonTitle"
+      :aria-pressed="state === 'recording'"
       :disabled="state === 'transcribing'"
       class="group relative flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full transition-all duration-300"
       :class="actionButtonClass"
@@ -160,6 +162,7 @@ interface Props {
   language?: string;
   doctype?: string;
   docname?: string;
+  saveToDocument?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -167,10 +170,12 @@ const props = withDefaults(defineProps<Props>(), {
   language: "",
   doctype: "HD Ticket",
   docname: "__new__",
+  saveToDocument: false,
 });
 
 const emit = defineEmits<{
   (e: "update:modelValue", value: string): void;
+  (e: "transcribed", value: string): void;
   (e: "error", message: string): void;
 }>();
 
@@ -290,6 +295,7 @@ function stopTimer() {
 function handleSttResult(outcome: { success: boolean; result: string | null; error: string | null }) {
   if (outcome.success && outcome.result) {
     emit("update:modelValue", outcome.result);
+    emit("transcribed", outcome.result);
     createToast({ title: "Transcription complete", icon: "check", iconClasses: "text-green-600" });
     state.value = "idle";
   } else {
@@ -357,6 +363,7 @@ async function handleRecordingStop() {
       doctype: props.doctype,
       docname: props.docname,
       fieldname: "description",
+      save_to_document: props.saveToDocument,
     });
     handleSttResult(outcome);
   } catch (err: any) {

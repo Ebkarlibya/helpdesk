@@ -5,13 +5,28 @@
         <LucideSparkles class="h-4 w-4 text-purple-600" />
         <span>AI Insights</span>
       </div>
-      <Button
-        variant="ghost"
-        size="sm"
-        icon="refresh-cw"
-        :loading="analysis.loading"
-        @click="analysis.submit()"
-      />
+      <div class="flex items-center gap-1">
+        <Tooltip
+          v-if="hasCopyableInsights"
+          :text="copied ? 'Copied' : 'Copy insights'"
+        >
+          <Button
+            variant="ghost"
+            size="sm"
+            :icon="copied ? 'check' : 'copy'"
+            @click="copyInsights"
+          />
+        </Tooltip>
+        <Tooltip text="Refresh insights">
+          <Button
+            variant="ghost"
+            size="sm"
+            icon="refresh-cw"
+            :loading="analysis.loading"
+            @click="analysis.submit()"
+          />
+        </Tooltip>
+      </div>
     </div>
 
     <div
@@ -36,8 +51,21 @@
       </div>
 
       <div>
-        <div class="mb-1.5 text-xs font-medium uppercase text-ink-gray-5">
-          Ticket summary
+        <div class="mb-1.5 flex items-center justify-between">
+          <span class="text-xs font-medium uppercase text-ink-gray-5">
+            Ticket summary
+          </span>
+          <Tooltip
+            v-if="insights.data?.summary"
+            :text="summaryCopied ? 'Copied' : 'Copy summary'"
+          >
+            <Button
+              variant="ghost"
+              size="sm"
+              :icon="summaryCopied ? 'check' : 'copy'"
+              @click="copySummary"
+            />
+          </Tooltip>
         </div>
         <p
           v-if="insights.data?.summary"
@@ -106,10 +134,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, watch } from "vue";
-import { createResource } from "frappe-ui";
+import { computed, onMounted, onUnmounted, ref, watch } from "vue";
+import { createResource, Tooltip } from "frappe-ui";
 import LucideSparkles from "~icons/lucide/sparkles";
-import { createToast } from "@/utils";
+import { copyToClipboard, createToast } from "@/utils";
 import { socket } from "@/socket";
 
 const props = defineProps<{ ticketId: string }>();
@@ -150,6 +178,54 @@ const formattedDate = computed(() => {
   return new Date(insights.data.last_analyzed_on).toLocaleString();
 });
 
+const copied = ref(false);
+const summaryCopied = ref(false);
+let copyTimeout: ReturnType<typeof setTimeout> | null = null;
+let summaryCopyTimeout: ReturnType<typeof setTimeout> | null = null;
+
+const hasCopyableInsights = computed(() => {
+  const data = insights.data;
+  return Boolean(data?.sentiment || data?.summary || data?.articles?.length);
+});
+
+function formatInsightsText() {
+  const data = insights.data;
+  if (!data) return "";
+  const parts: string[] = [];
+  if (data.sentiment) {
+    parts.push(`Customer sentiment: ${data.sentiment}`);
+  }
+  if (data.summary) {
+    parts.push(`Ticket summary:\n${data.summary}`);
+  }
+  if (data.articles?.length) {
+    const titles = data.articles.map((article) => `- ${article.title}`).join("\n");
+    parts.push(`Recommended articles:\n${titles}`);
+  }
+  return parts.join("\n\n");
+}
+
+async function copyInsights() {
+  const text = formatInsightsText();
+  if (!text) return;
+  await copyToClipboard(text);
+  copied.value = true;
+  if (copyTimeout) clearTimeout(copyTimeout);
+  copyTimeout = setTimeout(() => {
+    copied.value = false;
+  }, 2000);
+}
+
+async function copySummary() {
+  if (!insights.data?.summary) return;
+  await copyToClipboard(insights.data.summary);
+  summaryCopied.value = true;
+  if (summaryCopyTimeout) clearTimeout(summaryCopyTimeout);
+  summaryCopyTimeout = setTimeout(() => {
+    summaryCopied.value = false;
+  }, 2000);
+}
+
 function showError(error) {
   createToast({
     title: "AI insights unavailable",
@@ -170,5 +246,9 @@ watch(
 );
 
 onMounted(() => socket.on("helpdesk:ticket-ai-update", handleAIUpdate));
-onUnmounted(() => socket.off("helpdesk:ticket-ai-update", handleAIUpdate));
+onUnmounted(() => {
+  socket.off("helpdesk:ticket-ai-update", handleAIUpdate);
+  if (copyTimeout) clearTimeout(copyTimeout);
+  if (summaryCopyTimeout) clearTimeout(summaryCopyTimeout);
+});
 </script>

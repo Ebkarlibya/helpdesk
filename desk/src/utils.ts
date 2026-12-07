@@ -111,24 +111,31 @@ export function formatTime(seconds) {
 
 export const isCustomerPortal = ref(false);
 
+let lastCopyToastAt = 0;
+
 export async function copyToClipboard(text: string, message?: string) {
   if (navigator.clipboard && window.isSecureContext) {
     await navigator.clipboard.writeText(text);
   } else {
-    let input = document.createElement("input");
-    let body = document.querySelector("body");
-    body.appendChild(input);
-    input.value = text;
-    input.select();
+    const textarea = document.createElement("textarea");
+    textarea.value = text;
+    textarea.style.position = "fixed";
+    textarea.style.opacity = "0";
+    document.body.appendChild(textarea);
+    textarea.select();
     document.execCommand("copy");
-    input.remove();
+    textarea.remove();
   }
-  createToast({
-    title: "Copied to clipboard",
-    text: message,
-    icon: "check",
-    iconClasses: "text-green-600",
-  });
+  const now = Date.now();
+  if (now - lastCopyToastAt > 2000) {
+    lastCopyToastAt = now;
+    createToast({
+      title: "Copied to clipboard",
+      text: message,
+      icon: "check",
+      iconClasses: "text-green-600",
+    });
+  }
 }
 
 export const textEditorMenuButtons = [

@@ -37,9 +37,15 @@
         <div class="flex flex-col gap-3 px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
           <div class="flex min-w-0 flex-wrap items-center gap-1.5">
             <TextEditorFixedMenu class="-ml-1" :buttons="textEditorMenuButtons" />
-            <Dropdown v-if="editable" :options="aiOptions">
-              <template #default="{ open }">
-                <Button variant="ghost" label="AI Assist" :loading="aiLoading" :disabled="aiLoading">
+            <Popover v-if="editable" placement="top-start">
+              <template #target="{ open, togglePopover }">
+                <Button
+                  variant="ghost"
+                  label="AI Assist"
+                  :loading="aiLoading"
+                  :disabled="aiLoading"
+                  @click="togglePopover()"
+                >
                   <template #prefix>
                     <LucideSparkles class="h-4 text-purple-600" />
                   </template>
@@ -48,7 +54,47 @@
                   </template>
                 </Button>
               </template>
-            </Dropdown>
+              <template #body="{ close }">
+                <div
+                  class="min-w-48 rounded-lg border border-outline-gray-2 bg-surface-modal p-1.5 shadow-xl"
+                >
+                  <div
+                    v-for="option in aiOptions"
+                    :key="option.action"
+                    class="relative"
+                    @mouseenter="hoveredAiOption = option.action"
+                    @mouseleave="hoveredAiOption = null"
+                  >
+                    <button
+                      type="button"
+                      class="flex h-7 w-full items-center justify-between gap-2 rounded px-2 text-left text-base text-ink-gray-7 hover:bg-surface-gray-3"
+                      @click="
+                        () => {
+                          hoveredAiOption = null;
+                          close();
+                          option.onClick();
+                        }
+                      "
+                    >
+                      <span class="whitespace-nowrap">{{ option.label }}</span>
+                      <FeatherIcon
+                        name="info"
+                        class="h-3.5 w-3.5 shrink-0 text-ink-gray-4"
+                      />
+                    </button>
+                    <div
+                      v-if="hoveredAiOption === option.action"
+                      class="pointer-events-none absolute left-full top-1/2 z-50 ml-2 w-60 -translate-y-1/2 rounded-lg border border-outline-gray-2 bg-surface-modal p-2.5 text-xs leading-5 text-ink-gray-6 shadow-xl"
+                    >
+                      <div class="mb-0.5 font-medium text-ink-gray-9">
+                        {{ option.label }}
+                      </div>
+                      <p>{{ option.description }}</p>
+                    </div>
+                  </div>
+                </div>
+              </template>
+            </Popover>
             <SttButton
               v-if="editable"
               :doctype="doctype"
@@ -133,6 +179,7 @@ import { useStorage } from "@vueuse/core";
 import {
   Dropdown,
   FileUploader,
+  Popover,
   TextEditor,
   TextEditorFixedMenu,
   createResource,
@@ -199,15 +246,58 @@ const newEmail = useStorage("emailBoxContent" + doc.value.name, "");
 const attachments = ref([]);
 const agentSignature = ref("");
 const aiLoading = ref(false);
+const hoveredAiOption = ref<string | null>(null);
 
 const aiOptions = [
-  { label: "Draft smart reply", onClick: () => runAIAction("draft") },
-  { label: "Professional tone", onClick: () => runAIAction("professional") },
-  { label: "Friendly & empathetic", onClick: () => runAIAction("friendly") },
-  { label: "Concise & direct", onClick: () => runAIAction("concise") },
-  { label: "Fix grammar & clarity", onClick: () => runAIAction("grammar") },
-  { label: "Expand into steps", onClick: () => runAIAction("expand") },
-  { label: "Shorten text", onClick: () => runAIAction("shorten") },
+  {
+    action: "draft",
+    label: "Draft smart reply",
+    description:
+      "Generates a complete reply from the ticket conversation, even if the editor is empty.",
+    onClick: () => runAIAction("draft"),
+  },
+  {
+    action: "professional",
+    label: "Professional tone",
+    description:
+      "Rewrites your current draft in a formal, business-appropriate tone.",
+    onClick: () => runAIAction("professional"),
+  },
+  {
+    action: "friendly",
+    label: "Friendly & empathetic",
+    description:
+      "Softens your current draft to sound warmer, supportive, and customer-friendly.",
+    onClick: () => runAIAction("friendly"),
+  },
+  {
+    action: "concise",
+    label: "Concise & direct",
+    description:
+      "Removes filler words from your draft and keeps only the essential points.",
+    onClick: () => runAIAction("concise"),
+  },
+  {
+    action: "grammar",
+    label: "Fix grammar & clarity",
+    description:
+      "Corrects spelling and grammar mistakes while improving readability.",
+    onClick: () => runAIAction("grammar"),
+  },
+  {
+    action: "expand",
+    label: "Expand into steps",
+    description:
+      "Turns your brief draft into clear, structured steps for the customer.",
+    onClick: () => runAIAction("expand"),
+  },
+  {
+    action: "shorten",
+    label: "Shorten text",
+    description:
+      "Condenses your current draft into a shorter version without losing meaning.",
+    onClick: () => runAIAction("shorten"),
+  },
 ];
 
 function plainTextToHtml(text: string) {

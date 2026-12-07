@@ -88,7 +88,8 @@
           " />
       </div>
       <TicketAgentSidebar :ticket="ticket.data" @update="({ field, value }) => updateTicket({ [field]: value })"
-        @email:open="(e) => communicationAreaRef.toggleEmailBox()" @reload="ticket.reload()" />
+        @email:open="(e) => communicationAreaRef.toggleEmailBox()" @reload="ticket.reload()"
+        @insert-article="(article) => communicationAreaRef.insertArticle(article)" />
     </div>
     <AssignmentModal v-if="ticket.data" v-model="showAssignmentModal" :assignees="ticket.data.assignees"
       :docname="ticketId" doctype="HD Ticket" @update="

@@ -23,6 +23,17 @@
         </Button>
       </template>
     </LayoutHeader>
+
+    <!-- Outside Working Hours Banner -->
+    <div
+      v-if="outsideHoursBanner"
+      class="flex items-center gap-2.5 bg-amber-50 border-b border-amber-200 px-5 py-2.5 text-sm text-amber-800"
+      dir="auto"
+    >
+      <FeatherIcon name="clock" class="h-4 w-4 text-amber-600 shrink-0" />
+      <span v-html="outsideHoursBanner"></span>
+    </div>
+
     <div class="flex overflow-hidden h-full">
       <!-- Main Ticket Comm -->
       <section class="flex flex-col flex-1">
@@ -30,10 +41,10 @@
         <TicketCustomerTemplateFields v-if="isMobileView" />
 
         <TicketConversation class="grow" />
-        <div class="m-5" @keydown.ctrl.enter.capture.stop="sendEmail" @keydown.meta.enter.capture.stop="sendEmail">
+        <div class="m-3 sm:m-4" @keydown.ctrl.enter.capture.stop="sendEmail" @keydown.meta.enter.capture.stop="sendEmail">
           <TicketTextEditor v-if="showEditor" ref="editor" v-model:attachments="attachments"
-            v-model:content="editorContent" v-model:expand="isExpanded" :placeholder="placeholder" autofocus
-            @clear="() => (isExpanded = false)">
+            v-model:content="editorContent" v-model:expand="isExpanded" :placeholder="placeholder"
+            doctype="HD Ticket" :docname="props.ticketId" autofocus @clear="() => (isExpanded = false)">
             <template #bottom-right>
               <Button label="Send" theme="gray" variant="solid" :disabled="$refs.editor?.editor.isEmpty || send.loading"
                 :loading="send.loading" @click="sendEmail" />
@@ -50,7 +61,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, provide, ref } from "vue";
-import { createResource, Button, Breadcrumbs, call } from "frappe-ui";
+import { createResource, Button, Breadcrumbs, call, FeatherIcon } from "frappe-ui";
 import { useConfigStore } from "@/stores/config";
 import { globalStore } from "@/stores/globalStore";
 import { Icon } from "@iconify/vue";
@@ -108,6 +119,21 @@ const attachments = ref([]);
 const showFeedbackDialog = ref(false);
 const showCloseTicketDialog = ref(true);
 const isExpanded = ref(false);
+const outsideHoursBanner = ref("");
+
+async function checkOutsideHoursBanner() {
+  try {
+    const res = await call(
+      "helpdesk.helpdesk.doctype.hd_ticket.api.show_outside_hours_banner",
+      { ticket_name: props.ticketId }
+    );
+    if (res && res.show && res.msg) {
+      outsideHoursBanner.value = res.msg;
+    }
+  } catch (err) {
+    console.warn("Could not check outside hours banner:", err);
+  }
+}
 
 const { isMobileView } = useScreenSize();
 const { $dialog } = globalStore();
@@ -263,9 +289,11 @@ const showFeedback = computed(() => {
 
 onMounted(() => {
   document.title = props.ticketId;
+  checkOutsideHoursBanner();
   socket.on("helpdesk:ticket-update", (ticketID) => {
     if (ticketID === Number(props.ticketId)) {
       ticket.reload();
+      checkOutsideHoursBanner();
     }
   });
 });

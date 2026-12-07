@@ -53,7 +53,7 @@
     </div>
     <div
       v-show="showEmailBox"
-      class="flex gap-1.5"
+      class="flex w-full min-w-0 gap-1.5"
       @keydown.ctrl.enter.capture.stop="submitEmail"
       @keydown.meta.enter.capture.stop="submitEmail"
     >
@@ -82,7 +82,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
+import { nextTick, ref } from "vue";
 
 import { EmailEditor, CommentTextEditor } from "@/components";
 import { EmailIcon, CommentIcon } from "@/components/icons/";
@@ -131,6 +131,12 @@ function replyToEmail(data: object) {
   );
 }
 
+function insertArticle(article) {
+  showCommentBox.value = false;
+  showEmailBox.value = true;
+  nextTick(() => emailEditorRef.value?.insertArticle(article));
+}
+
 const props = defineProps({
   doctype: {
     type: String,
@@ -152,6 +158,7 @@ const props = defineProps({
 
 defineExpose({
   replyToEmail,
+  insertArticle,
   toggleEmailBox,
   toggleCommentBox,
   editor: emailEditorRef,

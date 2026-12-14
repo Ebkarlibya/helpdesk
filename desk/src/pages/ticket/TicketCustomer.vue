@@ -15,6 +15,12 @@
             </Button>
           </template>
         </Dropdown>
+        <Button
+          :label="showLiveChat ? 'Ticket History' : 'Live Chat'"
+          theme="gray"
+          variant="outline"
+          @click="showLiveChat = !showLiveChat"
+        />
         <Button v-if="ticket.data.status !== 'Closed'" label="Close" theme="gray" variant="solid"
           @click="handleClose()">
           <template #prefix>
@@ -40,17 +46,28 @@
         <!-- show for only mobile -->
         <TicketCustomerTemplateFields v-if="isMobileView" />
 
-        <TicketConversation class="grow" />
-        <div class="m-3 sm:m-4" @keydown.ctrl.enter.capture.stop="sendEmail" @keydown.meta.enter.capture.stop="sendEmail">
-          <TicketTextEditor v-if="showEditor" ref="editor" v-model:attachments="attachments"
-            v-model:content="editorContent" v-model:expand="isExpanded" :placeholder="placeholder"
-            doctype="HD Ticket" :docname="props.ticketId" autofocus @clear="() => (isExpanded = false)">
-            <template #bottom-right>
-              <Button label="Send" theme="gray" variant="solid" :disabled="$refs.editor?.editor.isEmpty || send.loading"
-                :loading="send.loading" @click="sendEmail" />
-            </template>
-          </TicketTextEditor>
-        </div>
+        <RecordChatPanel
+          v-if="showLiveChat"
+          doctype="HD Ticket"
+          :docname="props.ticketId"
+          source-app="support_link"
+          :allow-internal="false"
+          class="m-3 flex-1"
+        />
+
+        <template v-else>
+          <TicketConversation class="grow" />
+          <div class="m-3 sm:m-4" @keydown.ctrl.enter.capture.stop="sendEmail" @keydown.meta.enter.capture.stop="sendEmail">
+            <TicketTextEditor v-if="showEditor" ref="editor" v-model:attachments="attachments"
+              v-model:content="editorContent" v-model:expand="isExpanded" :placeholder="placeholder"
+              doctype="HD Ticket" :docname="props.ticketId" autofocus @clear="() => (isExpanded = false)">
+              <template #bottom-right>
+                <Button label="Send" theme="gray" variant="solid" :disabled="$refs.editor?.editor.isEmpty || send.loading"
+                  :loading="send.loading" @click="sendEmail" />
+              </template>
+            </TicketTextEditor>
+          </div>
+        </template>
       </section>
       <!-- Ticket Sidebar only for desktop view-->
       <TicketCustomerSidebar v-if="!isMobileView" @open="isExpanded = true" />
@@ -60,13 +77,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, provide, ref } from "vue";
+import { computed, onMounted, onUnmounted, provide, ref, watch } from "vue";
 import { createResource, Button, Breadcrumbs, call, FeatherIcon } from "frappe-ui";
 import { useConfigStore } from "@/stores/config";
 import { globalStore } from "@/stores/globalStore";
 import { Icon } from "@iconify/vue";
 import { ITicket } from "./symbols";
-import { useRouter } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import { createToast, isContentEmpty, StatusEnum } from "@/utils";
 import { setupCustomizations } from "@/composables/formCustomisation";
 import { IndicatorIcon } from "@/components/icons";
@@ -78,12 +95,14 @@ import TicketCustomerTemplateFields from "./TicketCustomerTemplateFields.vue";
 import TicketTextEditor from "./TicketTextEditor.vue";
 import TicketFeedback from "./TicketFeedback.vue";
 import TicketCustomerSidebar from "@/components/ticket/TicketCustomerSidebar.vue";
+import RecordChatPanel from "@/components/comms/RecordChatPanel.vue";
 import { useTicket } from "./data";
 import { useTicketStatusStore } from "@/stores/ticketStatus";
 
 interface P {
   ticketId: string;
 }
+const route = useRoute();
 const router = useRouter();
 const ticketStatusStore = useTicketStatusStore();
 
@@ -119,6 +138,17 @@ const attachments = ref([]);
 const showFeedbackDialog = ref(false);
 const showCloseTicketDialog = ref(true);
 const isExpanded = ref(false);
+const showLiveChat = ref(
+  route.query.chat === "1" || route.query.tab === "live_chat"
+);
+watch(
+  () => [route.query.chat, route.query.tab],
+  ([chatFlag, tabFlag]) => {
+    if (chatFlag === "1" || tabFlag === "live_chat") {
+      showLiveChat.value = true;
+    }
+  }
+);
 const outsideHoursBanner = ref("");
 
 async function checkOutsideHoursBanner() {

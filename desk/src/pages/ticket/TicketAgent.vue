@@ -64,7 +64,15 @@
           <Tabs v-model="tabIndex" :tabs="tabs">
             <TabList />
             <TabPanel v-slot="{ tab }" class="h-full">
-              <TicketAgentActivities ref="ticketAgentActivitiesRef" :activities="filterActivities(tab.name)"
+              <RecordChatPanel
+                v-if="tab.name === 'live_chat'"
+                doctype="HD Ticket"
+                :docname="props.ticketId"
+                source-app="support_link"
+                :allow-internal="true"
+                class="m-3 h-[calc(100%-1.5rem)]"
+              />
+              <TicketAgentActivities v-else ref="ticketAgentActivitiesRef" :activities="filterActivities(tab.name)"
                 :title="tab.label" :ticket-status="ticket.data?.status" :ticket="ticket" @update="
                   () => {
                     ticket.reload();
@@ -79,7 +87,7 @@
             </TabPanel>
           </Tabs>
         </div>
-        <CommunicationArea ref="communicationAreaRef" v-model="ticket.data" :to-emails="[ticket.data?.raised_by]"
+        <CommunicationArea v-show="tabs[tabIndex]?.name !== 'live_chat'" ref="communicationAreaRef" v-model="ticket.data" :to-emails="[ticket.data?.raised_by]"
           :cc-emails="[]" :bcc-emails="[]" :key="ticket.data?.name" @update="
             () => {
               ticket.reload();
@@ -133,6 +141,8 @@ import {
   Icon,
 } from "@/components";
 import { TicketAgentActivities, TicketAgentSidebar } from "@/components/ticket";
+import RecordChatPanel from "@/components/comms/RecordChatPanel.vue";
+import LucideMessageSquare from "~icons/lucide/message-square";
 import {
   IndicatorIcon,
   CommentIcon,
@@ -327,7 +337,6 @@ const statusOptions = computed(() =>
 //   { deep: true }
 // );
 
-const tabIndex = ref(0);
 const tabs: TabObject[] = [
   {
     name: "activity",
@@ -344,7 +353,29 @@ const tabs: TabObject[] = [
     label: "Comments",
     icon: CommentIcon,
   },
+  {
+    name: "live_chat",
+    label: "Live Chat",
+    icon: LucideMessageSquare,
+  },
 ];
+
+function resolveInitialTabIndex() {
+  const requested = String(route.query.tab || "");
+  if (!requested) return 0;
+  const idx = tabs.findIndex((t) => t.name === requested);
+  return idx >= 0 ? idx : 0;
+}
+
+const tabIndex = ref(resolveInitialTabIndex());
+watch(
+  () => route.query.tab,
+  (requested) => {
+    if (!requested) return;
+    const idx = tabs.findIndex((t) => t.name === String(requested));
+    if (idx >= 0) tabIndex.value = idx;
+  }
+);
 
 const activities = computed(() => {
   const emailProps = ticket.data.communications.map((email, idx: number) => {

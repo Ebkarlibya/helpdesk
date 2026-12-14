@@ -23,6 +23,17 @@
         </template>
         <template #right-header>
           <div class="flex items-center gap-2">
+            <Button
+              label="Open Team Chat"
+              theme="gray"
+              variant="outline"
+              :loading="openingChat"
+              @click="openTeamChat"
+            >
+              <template #prefix>
+                <LucideMessageSquare class="h-4 w-4" />
+              </template>
+            </Button>
             <Dropdown :options="docOptions">
               <Button variant="ghost">
                 <template #icon>
@@ -156,11 +167,13 @@ import {
   Breadcrumbs,
 } from "frappe-ui";
 import { isEmpty } from "lodash";
-import { AGENT_PORTAL_TEAM_LIST, AGENT_PORTAL_TEAM_SINGLE } from "@/router";
+import { AGENT_PORTAL_COMMS, AGENT_PORTAL_TEAM_LIST, AGENT_PORTAL_TEAM_SINGLE } from "@/router";
 import { useAgentStore } from "@/stores/agent";
+import { useCommsStore } from "@/stores/comms";
 import { useError } from "@/composables/error";
 import IconMoreHorizontal from "~icons/lucide/more-horizontal";
 import IconPlus from "~icons/lucide/plus";
+import LucideMessageSquare from "~icons/lucide/message-square";
 import Pill from "@/components/Pill.vue";
 import LayoutHeader from "@/components/LayoutHeader.vue";
 
@@ -173,6 +186,8 @@ const props = defineProps({
 
 const router = useRouter();
 const agentStore = useAgentStore();
+const commsStore = useCommsStore();
+const openingChat = ref(false);
 const showRename = ref(false);
 const showDelete = ref(false);
 const showAddMember = ref(false);
@@ -296,5 +311,27 @@ function removeMember(member: string) {
   team.setValue.submit({
     users,
   });
+}
+
+async function openTeamChat() {
+  openingChat.value = true;
+  try {
+    let groupId = team.doc?.comms_raven_channel_id;
+    if (!groupId) {
+      const group = await commsStore.getOrCreateRecordGroup({
+        reference_doctype: "HD Team",
+        reference_name: props.teamId,
+        scope: "Team",
+        source_app: "support_link",
+      });
+      groupId = group.raven_channel;
+    }
+    router.push({
+      name: AGENT_PORTAL_COMMS,
+      params: { groupId },
+    });
+  } finally {
+    openingChat.value = false;
+  }
 }
 </script>

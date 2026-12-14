@@ -13,6 +13,8 @@ export const AGENT_PORTAL_TEAM_SINGLE = "Team";
 export const AGENT_PORTAL_TICKET = "TicketAgent";
 export const AGENT_PORTAL_TICKET_LIST = "TicketsAgent";
 export const AGENT_PORTAL_KNOWLEDGE_BASE = "DeskKBHome";
+export const AGENT_PORTAL_COMMS = "AgentComms";
+export const CUSTOMER_PORTAL_COMMS = "CustomerComms";
 
 export const CUSTOMER_PORTAL_LANDING = "TicketsCustomer";
 export const AGENT_PORTAL_LANDING = AGENT_PORTAL_TICKET_LIST;
@@ -89,6 +91,12 @@ const routes = [
         path: "kb-public/articles/:articleId",
         name: "ArticlePublic",
         component: () => import("@/pages/knowledge-base/Article.vue"),
+        props: true,
+      },
+      {
+        path: "my-comms/:groupId?",
+        name: CUSTOMER_PORTAL_COMMS,
+        component: () => import("@/pages/comms/CommsPage.vue"),
         props: true,
       },
     ],
@@ -180,6 +188,12 @@ const routes = [
         path: "canned-responses",
         name: "CannedResponses",
         component: () => import("@/pages/CannedResponses.vue"),
+      },
+      {
+        path: "comms/:groupId?",
+        name: AGENT_PORTAL_COMMS,
+        component: () => import("@/pages/comms/CommsPage.vue"),
+        props: true,
       },
     ],
   },

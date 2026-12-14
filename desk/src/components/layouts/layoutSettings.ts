@@ -5,13 +5,16 @@ import LucideTicket from "~icons/lucide/ticket";
 import LucideUser from "~icons/lucide/user";
 import { OrganizationsIcon } from "../icons";
 import LucideUsers from "~icons/lucide/users";
+import LucideMessageSquare from "~icons/lucide/message-square";
 import {
   AGENT_PORTAL_AGENT_LIST,
+  AGENT_PORTAL_COMMS,
   AGENT_PORTAL_CONTACT_LIST,
   AGENT_PORTAL_CUSTOMER_LIST,
   AGENT_PORTAL_TEAM_LIST,
   AGENT_PORTAL_TICKET_LIST,
   AGENT_PORTAL_KNOWLEDGE_BASE,
+  CUSTOMER_PORTAL_COMMS,
 } from "@/router";
 
 export const agentPortalSidebarOptions = [
@@ -19,6 +22,11 @@ export const agentPortalSidebarOptions = [
     label: "Tickets",
     icon: LucideTicket,
     to: AGENT_PORTAL_TICKET_LIST,
+  },
+  {
+    label: "Comms",
+    icon: LucideMessageSquare,
+    to: AGENT_PORTAL_COMMS,
   },
   {
     label: "Knowledge Base",
@@ -57,6 +65,11 @@ export const customerPortalSidebarOptions = [
     label: "Tickets",
     icon: LucideTicket,
     to: "TicketsCustomer",
+  },
+  {
+    label: "Live Support",
+    icon: LucideMessageSquare,
+    to: CUSTOMER_PORTAL_COMMS,
   },
   {
     label: "Knowledge Base",

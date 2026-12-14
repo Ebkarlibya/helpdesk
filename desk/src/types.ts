@@ -314,7 +314,7 @@ export interface EmailAccount {
   default_incoming?: boolean;
 }
 
-export type TicketTab = "activity" | "email" | "comment" | "details";
+export type TicketTab = "activity" | "email" | "comment" | "details" | "live_chat";
 
 export interface TabObject {
   name: TicketTab;

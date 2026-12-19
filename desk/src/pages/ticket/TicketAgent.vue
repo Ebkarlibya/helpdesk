@@ -9,6 +9,18 @@
         </Breadcrumbs>
       </template>
       <template #right-header>
+        <Button
+          v-if="sourceConversation"
+          label="Source Conversation"
+          theme="gray"
+          variant="outline"
+          size="sm"
+          @click="openSourceConversation"
+        >
+          <template #prefix>
+            <Icon icon="lucide:archive" class="h-3.5 w-3.5 text-[#008774]" />
+          </template>
+        </Button>
         <CustomActions v-if="ticket.data._customActions" :actions="ticket.data._customActions" />
         <div v-if="ticket.data.assignees?.length">
           <component :is="ticket.data.assignees.length == 1 ? 'Button' : 'div'">
@@ -64,15 +76,7 @@
           <Tabs v-model="tabIndex" :tabs="tabs">
             <TabList />
             <TabPanel v-slot="{ tab }" class="h-full">
-              <RecordChatPanel
-                v-if="tab.name === 'live_chat'"
-                doctype="HD Ticket"
-                :docname="props.ticketId"
-                source-app="support_link"
-                :allow-internal="true"
-                class="m-3 h-[calc(100%-1.5rem)]"
-              />
-              <TicketAgentActivities v-else ref="ticketAgentActivitiesRef" :activities="filterActivities(tab.name)"
+              <TicketAgentActivities ref="ticketAgentActivitiesRef" :activities="filterActivities(tab.name)"
                 :title="tab.label" :ticket-status="ticket.data?.status" :ticket="ticket" @update="
                   () => {
                     ticket.reload();
@@ -87,7 +91,7 @@
             </TabPanel>
           </Tabs>
         </div>
-        <CommunicationArea v-show="tabs[tabIndex]?.name !== 'live_chat'" ref="communicationAreaRef" v-model="ticket.data" :to-emails="[ticket.data?.raised_by]"
+        <CommunicationArea ref="communicationAreaRef" v-model="ticket.data" :to-emails="[ticket.data?.raised_by]"
           :cc-emails="[]" :bcc-emails="[]" :key="ticket.data?.name" @update="
             () => {
               ticket.reload();
@@ -141,8 +145,8 @@ import {
   Icon,
 } from "@/components";
 import { TicketAgentActivities, TicketAgentSidebar } from "@/components/ticket";
-import RecordChatPanel from "@/components/comms/RecordChatPanel.vue";
-import LucideMessageSquare from "~icons/lucide/message-square";
+import { useConversationsStore, type CommsConversation } from "@/stores/conversations";
+import { AGENT_PORTAL_COMMS } from "@/router";
 import {
   IndicatorIcon,
   CommentIcon,
@@ -171,6 +175,16 @@ const ticketAgentActivitiesRef = ref(null);
 const communicationAreaRef = ref(null);
 const renameSubject = ref("");
 const isLoading = ref(false);
+
+const convStore = useConversationsStore();
+const sourceConversation = ref<CommsConversation | null>(null);
+function openSourceConversation() {
+  if (!sourceConversation.value) return;
+  router.push({
+    name: AGENT_PORTAL_COMMS,
+    params: { groupId: sourceConversation.value.name },
+  });
+}
 
 const props = defineProps({
   ticketId: {
@@ -352,11 +366,6 @@ const tabs: TabObject[] = [
     name: "comment",
     label: "Comments",
     icon: CommentIcon,
-  },
-  {
-    name: "live_chat",
-    label: "Live Chat",
-    icon: LucideMessageSquare,
   },
 ];
 
@@ -560,7 +569,12 @@ function openRelatedNonSla() {
   open(`/app/non-sla-request-evaluation-form/${ticket.data.ehda_non_sla_form}`)
 }
 
-onMounted(() => {
+onMounted(async () => {
+  try {
+    sourceConversation.value = await convStore.getTicketSourceConversation(props.ticketId);
+  } catch {
+    sourceConversation.value = null;
+  }
   socket.on("helpdesk:ticket-update", (ticketID) => {
     if (ticketID === Number(props.ticketId)) {
       ticket.reload();

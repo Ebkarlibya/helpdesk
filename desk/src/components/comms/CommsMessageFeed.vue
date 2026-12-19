@@ -1,7 +1,7 @@
 <template>
   <div
     ref="scrollContainerRef"
-    class="flex-1 space-y-3 overflow-y-auto bg-slate-50/80 px-4 py-4"
+    class="flex-1 space-y-3 overflow-y-auto bg-gray-50/80 px-4 py-4"
   >
     <div
       v-if="messages.length === 0"
@@ -21,7 +21,7 @@
         <!-- Date Separator -->
         <div class="flex items-center justify-center py-1">
           <span
-            class="rounded-full border border-gray-200/80 bg-white/90 px-3 py-0.5 text-[11px] font-medium text-gray-500 shadow-2xs"
+            class="rounded-full border border-gray-200/80 bg-white/90 px-3 py-0.5 text-[11px] font-medium text-gray-500 shadow-sm"
           >
             {{ group.dateLabel }}
           </span>
@@ -35,17 +35,17 @@
           class="flex items-end gap-2 rounded-2xl pt-2 transition-all duration-300"
           :class="[
             isMine(msg) ? 'flex-row-reverse' : 'flex-row',
-            highlightedMsgId === msg.name ? 'bg-emerald-100/70 p-1.5 ring-2 ring-emerald-400' : '',
+            highlightedMsgId === msg.name ? 'bg-green-100/70 p-1.5 ring-2 ring-green-400' : '',
           ]"
           @mouseenter="hoveredMsgId = msg.name"
-          @mouseleave="if (hoveredMsgId === msg.name) hoveredMsgId = null"
+          @mouseleave="hoveredMsgId = hoveredMsgId === msg.name ? null : hoveredMsgId"
         >
           <!-- Sender Avatar -->
           <div
-            class="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full text-[11px] font-semibold shadow-2xs"
+            class="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full text-[11px] font-semibold shadow-sm"
             :class="
               isMine(msg)
-                ? 'bg-emerald-600 text-white'
+                ? 'bg-green-600 text-white'
                 : 'bg-white text-gray-700 ring-1 ring-gray-200'
             "
             :title="senderLabel(msg)"
@@ -79,7 +79,7 @@
                 title="Reply to this message"
                 @click.stop="emit('reply-to-message', msg)"
               >
-                <Icon icon="lucide:corner-up-left" class="h-3.5 w-3.5 text-emerald-600" />
+                <Icon icon="lucide:corner-up-left" class="h-3.5 w-3.5 text-green-600" />
                 <span>Reply</span>
               </button>
 
@@ -90,14 +90,14 @@
                 title="Open a support ticket from this message"
                 @click.stop="emit('create-ticket-from-message', msg)"
               >
-                <Icon icon="lucide:ticket-plus" class="h-3.5 w-3.5 text-emerald-600" />
+                <Icon icon="lucide:ticket-plus" class="h-3.5 w-3.5 text-green-600" />
                 <span>Ticket</span>
               </button>
             </div>
 
             <!-- Message Bubble (double-click to reply, Telegram style) -->
             <div
-              class="rounded-2xl px-3.5 py-2 text-sm shadow-xs"
+              class="rounded-2xl px-3.5 py-2 text-sm shadow-sm"
               :class="
                 isMine(msg)
                   ? 'rounded-br-sm bg-gray-900 text-white'
@@ -113,13 +113,13 @@
                   <span class="font-medium">{{ senderLabel(msg) }}</span>
                   <span
                     v-if="msg.is_external && !isMine(msg)"
-                    class="rounded bg-emerald-50 px-1.5 py-0.2 text-[9px] font-semibold text-emerald-700"
+                    class="rounded bg-green-50 px-1.5 py-0.5 text-[9px] font-semibold text-green-700"
                   >
                     Customer
                   </span>
                   <span
                     v-else-if="msg.is_agent_anonymous && !isMine(msg)"
-                    class="rounded bg-blue-50 px-1.5 py-0.2 text-[9px] font-semibold text-blue-700"
+                    class="rounded bg-blue-50 px-1.5 py-0.5 text-[9px] font-semibold text-blue-700"
                   >
                     Support
                   </span>
@@ -148,8 +148,8 @@
                 class="mb-2 flex w-full items-start gap-2 rounded-lg border-l-[3px] px-2.5 py-1.5 text-start text-xs transition"
                 :class="
                   isMine(msg)
-                    ? 'border-emerald-400 bg-white/10 text-gray-100 hover:bg-white/15'
-                    : 'border-emerald-500 bg-emerald-50/80 text-gray-800 hover:bg-emerald-100/80'
+                    ? 'border-green-400 bg-white/10 text-gray-100 hover:bg-white/15'
+                    : 'border-green-500 bg-green-50/80 text-gray-800 hover:bg-green-100/80'
                 "
                 title="Click to jump to original message"
                 @click.stop="scrollToQuotedMessage(msg.reply_to.message_id)"
@@ -157,12 +157,12 @@
                 <Icon
                   icon="lucide:corner-up-left"
                   class="mt-0.5 h-3.5 w-3.5 shrink-0"
-                  :class="isMine(msg) ? 'text-emerald-300' : 'text-emerald-600'"
+                  :class="isMine(msg) ? 'text-green-300' : 'text-green-600'"
                 />
                 <div class="min-w-0 flex-1">
                   <div
                     class="truncate text-[11px] font-semibold"
-                    :class="isMine(msg) ? 'text-emerald-300' : 'text-emerald-700'"
+                    :class="isMine(msg) ? 'text-green-300' : 'text-green-700'"
                     dir="auto"
                   >
                     {{ msg.reply_to.sender_name || "Message" }}
@@ -184,7 +184,7 @@
               :class="
                 isMine(msg)
                   ? 'border-white/20 bg-white/10 hover:bg-white/15'
-                  : 'border-emerald-200 bg-emerald-50/60 hover:border-emerald-300 hover:bg-emerald-50'
+                  : 'border-green-200 bg-green-50/60 hover:border-green-300 hover:bg-green-50'
               "
               @click="emitOpenTicket(msg, true)"
             >
@@ -194,8 +194,8 @@
                     class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg"
                     :class="
                       isMine(msg)
-                        ? 'bg-emerald-500/25 text-emerald-200'
-                        : 'bg-emerald-600 text-white'
+                        ? 'bg-green-500/25 text-green-200'
+                        : 'bg-green-600 text-white'
                     "
                   >
                     <Icon icon="lucide:ticket" class="h-4 w-4" />
@@ -203,7 +203,7 @@
                   <div class="min-w-0">
                     <div
                       class="text-[11px] font-semibold uppercase tracking-wide"
-                      :class="isMine(msg) ? 'text-emerald-200' : 'text-emerald-700'"
+                      :class="isMine(msg) ? 'text-green-200' : 'text-green-700'"
                     >
                       Ticket #{{ getTicketId(msg) }}
                     </div>
@@ -223,7 +223,7 @@
                   :class="
                     isMine(msg)
                       ? 'bg-white/15 text-white'
-                      : 'bg-white text-emerald-800 ring-1 ring-emerald-200'
+                      : 'bg-white text-green-800 ring-1 ring-green-200'
                   "
                 >
                   {{ msg.ticket_card?.status || "Open" }}
@@ -232,11 +232,11 @@
 
               <div
                 class="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t pt-2 text-[11px]"
-                :class="isMine(msg) ? 'border-white/15' : 'border-emerald-200/70'"
+                :class="isMine(msg) ? 'border-white/15' : 'border-green-200/70'"
               >
                 <span
                   class="inline-flex items-center gap-1 font-medium"
-                  :class="isMine(msg) ? 'text-emerald-200' : 'text-emerald-700'"
+                  :class="isMine(msg) ? 'text-green-200' : 'text-green-700'"
                 >
                   <span>Open Ticket &amp; Live Chat</span>
                   <Icon icon="lucide:arrow-up-right" class="h-3.5 w-3.5" />
@@ -281,8 +281,8 @@
                     class="mx-0.5 inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-semibold underline-offset-2 transition hover:underline"
                     :class="
                       isMine(msg)
-                        ? 'bg-emerald-500/25 text-emerald-200 hover:bg-emerald-500/35'
-                        : 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200 hover:bg-emerald-100'
+                        ? 'bg-green-500/25 text-green-200 hover:bg-green-500/35'
+                        : 'bg-green-50 text-green-700 ring-1 ring-green-200 hover:bg-green-100'
                     "
                     :title="seg.tooltip"
                     @click.stop="emitTicketReference(seg.ticketId)"
@@ -310,7 +310,7 @@
               >
                 <div
                   class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
-                  :class="isMine(msg) ? 'bg-white/15 text-white' : 'bg-white text-gray-600 shadow-2xs'"
+                  :class="isMine(msg) ? 'bg-white/15 text-white' : 'bg-white text-gray-600 shadow-sm'"
                 >
                   <Icon icon="lucide:file-down" class="h-4 w-4" />
                 </div>
@@ -331,7 +331,7 @@
                   target="_blank"
                   rel="noopener"
                   class="rounded-lg px-2 py-1 text-[11px] font-medium underline"
-                  :class="isMine(msg) ? 'text-emerald-300 hover:text-emerald-200' : 'text-blue-600 hover:text-blue-700'"
+                  :class="isMine(msg) ? 'text-green-300 hover:text-green-200' : 'text-blue-600 hover:text-blue-700'"
                 >
                   Open
                 </a>
@@ -344,8 +344,8 @@
                     class="mx-0.5 inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-semibold underline-offset-2 transition hover:underline"
                     :class="
                       isMine(msg)
-                        ? 'bg-emerald-500/25 text-emerald-200 hover:bg-emerald-500/35'
-                        : 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200 hover:bg-emerald-100'
+                        ? 'bg-green-500/25 text-green-200 hover:bg-green-500/35'
+                        : 'bg-green-50 text-green-700 ring-1 ring-green-200 hover:bg-green-100'
                     "
                     :title="seg.tooltip"
                     @click.stop="emitTicketReference(seg.ticketId)"
@@ -368,8 +368,8 @@
                     class="mx-0.5 inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-semibold underline-offset-2 transition hover:underline"
                     :class="
                       isMine(msg)
-                        ? 'bg-emerald-500/25 text-emerald-200 hover:bg-emerald-500/35'
-                        : 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200 hover:bg-emerald-100'
+                        ? 'bg-green-500/25 text-green-200 hover:bg-green-500/35'
+                        : 'bg-green-50 text-green-700 ring-1 ring-green-200 hover:bg-green-100'
                     "
                     :title="seg.tooltip"
                     @click.stop="emitTicketReference(seg.ticketId)"
@@ -395,19 +395,19 @@
                   :class="
                     isMine(msg)
                       ? 'border-white/20 bg-white/10 text-white hover:bg-white/20'
-                      : 'border-emerald-200 bg-emerald-50/70 text-gray-800 hover:border-emerald-300 hover:bg-emerald-50'
+                      : 'border-green-200 bg-green-50/70 text-gray-800 hover:border-green-300 hover:bg-green-50'
                   "
                   @click.stop="emitTicketReference(mt.ticket_id)"
                 >
                   <Icon
                     icon="lucide:ticket"
                     class="h-3.5 w-3.5 shrink-0"
-                    :class="isMine(msg) ? 'text-emerald-300' : 'text-emerald-600'"
+                    :class="isMine(msg) ? 'text-green-300' : 'text-green-600'"
                   />
                   <span class="font-semibold">#{{ mt.ticket_id }}</span>
                   <span class="max-w-[180px] truncate opacity-90" dir="auto">{{ mt.subject }}</span>
                   <span
-                    class="shrink-0 rounded px-1.5 py-0.2 text-[9px] font-medium"
+                    class="shrink-0 rounded px-1.5 py-0.5 text-[9px] font-medium"
                     :class="isMine(msg) ? 'bg-white/15 text-gray-200' : 'bg-white text-gray-600 ring-1 ring-gray-200'"
                   >
                     {{ mt.status }}

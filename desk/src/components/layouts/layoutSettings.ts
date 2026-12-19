@@ -24,7 +24,7 @@ export const agentPortalSidebarOptions = [
     to: AGENT_PORTAL_TICKET_LIST,
   },
   {
-    label: "Comms",
+    label: "Communications",
     icon: LucideMessageSquare,
     to: AGENT_PORTAL_COMMS,
   },

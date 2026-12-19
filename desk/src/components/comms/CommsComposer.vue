@@ -15,7 +15,7 @@
     >
       <div class="flex items-center justify-between border-b border-gray-100 bg-gray-50/80 px-3 py-1.5 text-[11px] font-semibold text-gray-500">
         <span class="inline-flex items-center gap-1.5">
-          <Icon icon="lucide:ticket" class="h-3.5 w-3.5 text-emerald-600" />
+          <Icon icon="lucide:ticket" class="h-3.5 w-3.5 text-green-600" />
           <span>Mention Ticket ({{ mentionQuery ? `#${mentionQuery}` : "Recent Tickets" }})</span>
         </span>
         <button
@@ -54,8 +54,8 @@
               class="shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[11px] font-semibold"
               :class="
                 idx === mentionIndex
-                  ? 'bg-emerald-500/25 text-emerald-200'
-                  : 'bg-emerald-50 text-emerald-700'
+                  ? 'bg-green-500/25 text-green-200'
+                  : 'bg-green-50 text-green-700'
               "
             >
               #{{ item.ticket_id }}
@@ -79,12 +79,12 @@
     <!-- Telegram-Style Replying-To Banner directly ABOVE the message box -->
     <div
       v-if="replyingTo"
-      class="flex items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/90 px-3 py-2 shadow-2xs"
+      class="flex items-center justify-between gap-2 rounded-xl border border-green-200 bg-green-50/90 px-3 py-2 shadow-sm"
     >
       <div class="flex min-w-0 items-center gap-2.5">
-        <Icon icon="lucide:corner-up-left" class="h-4 w-4 shrink-0 text-emerald-600" />
-        <div class="min-w-0 border-l-[3px] border-emerald-500 pl-2.5">
-          <div class="truncate text-[11px] font-semibold text-emerald-800" dir="auto">
+        <Icon icon="lucide:corner-up-left" class="h-4 w-4 shrink-0 text-green-600" />
+        <div class="min-w-0 border-l-[3px] border-green-500 pl-2.5">
+          <div class="truncate text-[11px] font-semibold text-green-800" dir="auto">
             Replying to {{ replyingTo.sender_name || "Message" }}
           </div>
           <div class="truncate text-xs text-gray-700" dir="auto">
@@ -94,7 +94,7 @@
       </div>
       <button
         type="button"
-        class="rounded-full p-1 text-gray-500 transition hover:bg-emerald-100 hover:text-gray-800"
+        class="rounded-full p-1 text-gray-500 transition hover:bg-green-100 hover:text-gray-800"
         title="Cancel reply (Esc)"
         @click="emit('cancel-reply')"
       >
@@ -178,11 +178,11 @@
           <!-- Mention Ticket Button (`#`) -->
           <button
             type="button"
-            class="inline-flex items-center gap-1 rounded-full border border-gray-200 bg-gray-50 px-2.5 py-1 text-xs font-medium text-gray-700 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800"
+            class="inline-flex items-center gap-1 rounded-full border border-gray-200 bg-gray-50 px-2.5 py-1 text-xs font-medium text-gray-700 transition hover:border-green-300 hover:bg-green-50 hover:text-green-800"
             title="Reference a ticket (#)"
             @click="triggerTicketMentionButton"
           >
-            <Icon icon="lucide:hash" class="h-3.5 w-3.5 text-emerald-600" />
+            <Icon icon="lucide:hash" class="h-3.5 w-3.5 text-green-600" />
             <span>Ticket</span>
           </button>
 

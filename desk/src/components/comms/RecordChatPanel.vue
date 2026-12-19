@@ -1,5 +1,5 @@
 <template>
-  <div class="flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xs">
+  <div class="flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
     <!-- Panel Header -->
     <div
       class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 px-4 py-3"
@@ -12,7 +12,7 @@
               ? 'bg-white ring-1 ring-gray-200'
               : activeScope === 'Record Internal'
               ? 'bg-amber-100 text-amber-700'
-              : 'bg-emerald-50 text-emerald-700'
+              : 'bg-green-50 text-green-700'
           "
         >
           <img
@@ -36,9 +36,9 @@
               class="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-medium"
               :class="
                 comms.commsState.status === 'connected'
-                  ? 'bg-emerald-50 text-emerald-700'
+                  ? 'bg-green-50 text-green-700'
                   : comms.commsState.status === 'error'
-                  ? 'bg-rose-50 text-rose-700'
+                  ? 'bg-red-50 text-red-700'
                   : 'bg-amber-50 text-amber-700'
               "
             >
@@ -46,9 +46,9 @@
                 class="h-1.5 w-1.5 rounded-full"
                 :class="
                   comms.commsState.status === 'connected'
-                    ? 'bg-emerald-500 animate-pulse'
+                    ? 'bg-green-500 animate-pulse'
                     : comms.commsState.status === 'error'
-                    ? 'bg-rose-500'
+                    ? 'bg-red-500'
                     : 'bg-amber-500'
                 "
               />
@@ -94,7 +94,7 @@
             class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium transition-all"
             :class="
               activeScope === sc
-                ? 'bg-white text-gray-900 shadow-2xs'
+                ? 'bg-white text-gray-900 shadow-sm'
                 : 'text-gray-600 hover:text-gray-900'
             "
             @click="switchScope(sc)"
@@ -111,7 +111,7 @@
 
     <div
       v-if="panelError || comms.error"
-      class="mx-4 mt-3 flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700"
+      class="mx-4 mt-3 flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
     >
       <Icon icon="lucide:alert-circle" class="h-4 w-4 shrink-0" />
       <span>{{ panelError || comms.error }}</span>
@@ -119,7 +119,7 @@
 
     <div
       v-if="initializing"
-      class="flex flex-1 flex-col items-center justify-center gap-2 bg-slate-50/70 p-6 text-sm text-gray-500"
+      class="flex flex-1 flex-col items-center justify-center gap-2 bg-gray-50/70 p-6 text-sm text-gray-500"
     >
       <Icon icon="lucide:loader-2" class="h-5 w-5 animate-spin text-gray-400" />
       <span>Connecting to ETMS Comms Link...</span>
@@ -127,7 +127,7 @@
 
     <div
       v-else-if="!eligible"
-      class="flex flex-1 flex-col items-center justify-center gap-2 bg-slate-50/70 p-6 text-center text-sm text-gray-500"
+      class="flex flex-1 flex-col items-center justify-center gap-2 bg-gray-50/70 p-6 text-center text-sm text-gray-500"
     >
       <Icon icon="lucide:shield-off" class="h-6 w-6 text-gray-400" />
       <span>{{ ineligibleReason || "Live chat is not enabled for your account on this record." }}</span>
@@ -136,7 +136,7 @@
     <template v-else>
       <div
         v-if="!activeGroup"
-        class="flex flex-1 flex-col items-center justify-center gap-3 bg-slate-50/70 p-6 text-center"
+        class="flex flex-1 flex-col items-center justify-center gap-3 bg-gray-50/70 p-6 text-center"
       >
         <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-white shadow-sm ring-1 ring-gray-200">
           <Icon

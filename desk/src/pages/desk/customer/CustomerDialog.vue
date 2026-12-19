@@ -27,7 +27,7 @@
             @click="updateImage(null)"
           />
           <Button
-            label="Customer Group Chat"
+            label="Customer Conversations"
             theme="gray"
             variant="outline"
             :loading="openingChat"
@@ -72,19 +72,10 @@ const openingChat = ref(false);
 async function openCustomerGroupChat() {
   openingChat.value = true;
   try {
-    const grp = await commsStore.createCustomerGroup({
-      customer: props.name,
-    });
     emit("customer-updated");
     router.push({
       name: AGENT_PORTAL_COMMS,
-      params: { groupId: grp.raven_channel },
-    });
-  } catch (err) {
-    createToast({
-      title: String(err || "Failed to open customer group"),
-      icon: "x",
-      iconClasses: "text-red-600",
+      query: { customer: props.name },
     });
   } finally {
     openingChat.value = false;

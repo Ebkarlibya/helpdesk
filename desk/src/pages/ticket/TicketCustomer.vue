@@ -16,11 +16,16 @@
           </template>
         </Dropdown>
         <Button
-          :label="showLiveChat ? 'Ticket History' : 'Live Chat'"
+          v-if="sourceConversation"
+          label="Source Conversation"
           theme="gray"
           variant="outline"
-          @click="showLiveChat = !showLiveChat"
-        />
+          @click="openSourceConversation"
+        >
+          <template #prefix>
+            <Icon icon="lucide:archive" class="h-3.5 w-3.5 text-[#008774]" />
+          </template>
+        </Button>
         <Button v-if="ticket.data.status !== 'Closed'" label="Close" theme="gray" variant="solid"
           @click="handleClose()">
           <template #prefix>
@@ -46,28 +51,17 @@
         <!-- show for only mobile -->
         <TicketCustomerTemplateFields v-if="isMobileView" />
 
-        <RecordChatPanel
-          v-if="showLiveChat"
-          doctype="HD Ticket"
-          :docname="props.ticketId"
-          source-app="support_link"
-          :allow-internal="false"
-          class="m-3 flex-1"
-        />
-
-        <template v-else>
-          <TicketConversation class="grow" />
-          <div class="m-3 sm:m-4" @keydown.ctrl.enter.capture.stop="sendEmail" @keydown.meta.enter.capture.stop="sendEmail">
-            <TicketTextEditor v-if="showEditor" ref="editor" v-model:attachments="attachments"
-              v-model:content="editorContent" v-model:expand="isExpanded" :placeholder="placeholder"
-              doctype="HD Ticket" :docname="props.ticketId" autofocus @clear="() => (isExpanded = false)">
-              <template #bottom-right>
-                <Button label="Send" theme="gray" variant="solid" :disabled="$refs.editor?.editor.isEmpty || send.loading"
-                  :loading="send.loading" @click="sendEmail" />
-              </template>
-            </TicketTextEditor>
-          </div>
-        </template>
+        <TicketConversation class="grow" />
+        <div class="m-3 sm:m-4" @keydown.ctrl.enter.capture.stop="sendEmail" @keydown.meta.enter.capture.stop="sendEmail">
+          <TicketTextEditor v-if="showEditor" ref="editor" v-model:attachments="attachments"
+            v-model:content="editorContent" v-model:expand="isExpanded" :placeholder="placeholder"
+            doctype="HD Ticket" :docname="props.ticketId" autofocus @clear="() => (isExpanded = false)">
+            <template #bottom-right>
+              <Button label="Send" theme="gray" variant="solid" :disabled="$refs.editor?.editor.isEmpty || send.loading"
+                :loading="send.loading" @click="sendEmail" />
+            </template>
+          </TicketTextEditor>
+        </div>
       </section>
       <!-- Ticket Sidebar only for desktop view-->
       <TicketCustomerSidebar v-if="!isMobileView" @open="isExpanded = true" />
@@ -95,7 +89,8 @@ import TicketCustomerTemplateFields from "./TicketCustomerTemplateFields.vue";
 import TicketTextEditor from "./TicketTextEditor.vue";
 import TicketFeedback from "./TicketFeedback.vue";
 import TicketCustomerSidebar from "@/components/ticket/TicketCustomerSidebar.vue";
-import RecordChatPanel from "@/components/comms/RecordChatPanel.vue";
+import { useConversationsStore, type CommsConversation } from "@/stores/conversations";
+import { CUSTOMER_PORTAL_COMMS } from "@/router";
 import { useTicket } from "./data";
 import { useTicketStatusStore } from "@/stores/ticketStatus";
 
@@ -105,6 +100,16 @@ interface P {
 const route = useRoute();
 const router = useRouter();
 const ticketStatusStore = useTicketStatusStore();
+
+const convStore = useConversationsStore();
+const sourceConversation = ref<CommsConversation | null>(null);
+function openSourceConversation() {
+  if (!sourceConversation.value) return;
+  router.push({
+    name: CUSTOMER_PORTAL_COMMS,
+    params: { groupId: sourceConversation.value.name },
+  });
+}
 
 const props = defineProps<P>();
 const ticket = useTicket(
@@ -138,17 +143,6 @@ const attachments = ref([]);
 const showFeedbackDialog = ref(false);
 const showCloseTicketDialog = ref(true);
 const isExpanded = ref(false);
-const showLiveChat = ref(
-  route.query.chat === "1" || route.query.tab === "live_chat"
-);
-watch(
-  () => [route.query.chat, route.query.tab],
-  ([chatFlag, tabFlag]) => {
-    if (chatFlag === "1" || tabFlag === "live_chat") {
-      showLiveChat.value = true;
-    }
-  }
-);
 const outsideHoursBanner = ref("");
 
 async function checkOutsideHoursBanner() {
@@ -317,9 +311,14 @@ const showFeedback = computed(() => {
   return hasAgentCommunication && isFeedbackMandatory;
 });
 
-onMounted(() => {
+onMounted(async () => {
   document.title = props.ticketId;
   checkOutsideHoursBanner();
+  try {
+    sourceConversation.value = await convStore.getTicketSourceConversation(props.ticketId);
+  } catch {
+    sourceConversation.value = null;
+  }
   socket.on("helpdesk:ticket-update", (ticketID) => {
     if (ticketID === Number(props.ticketId)) {
       ticket.reload();

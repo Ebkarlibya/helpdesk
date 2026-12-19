@@ -7,7 +7,7 @@
             <Icon icon="lucide:messages-square" class="h-4 w-4" />
           </div>
           <span class="text-base font-semibold text-gray-900">
-            {{ isCustomerPortal ? "Live Support" : "ETMS Comms Link" }}
+            {{ isCustomerPortal ? "Live Support" : "Communications" }}
           </span>
         </div>
       </template>
@@ -28,9 +28,9 @@
             class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium"
             :class="
               comms.commsState.status === 'connected'
-                ? 'bg-emerald-50 text-emerald-700'
+                ? 'bg-green-50 text-green-700'
                 : comms.commsState.status === 'error'
-                ? 'bg-rose-50 text-rose-700'
+                ? 'bg-red-50 text-red-700'
                 : 'bg-amber-50 text-amber-700'
             "
           >
@@ -38,9 +38,9 @@
               class="h-1.5 w-1.5 rounded-full"
               :class="
                 comms.commsState.status === 'connected'
-                  ? 'bg-emerald-500 animate-pulse'
+                  ? 'bg-green-500 animate-pulse'
                   : comms.commsState.status === 'error'
-                  ? 'bg-rose-500'
+                  ? 'bg-red-500'
                   : 'bg-amber-500'
               "
             />
@@ -51,8 +51,8 @@
             theme="gray"
             size="sm"
             label="Refresh"
-            :loading="comms.loading"
-            @click="comms.fetchChannels()"
+            :loading="conversations.loading"
+            @click="conversations.fetchConversations()"
           />
         </div>
       </template>
@@ -69,6 +69,7 @@ import { Icon } from "@iconify/vue";
 import { LayoutHeader } from "@/components";
 import CommsWorkspace from "@/components/comms/CommsWorkspace.vue";
 import { useCommsStore } from "@/stores/comms";
+import { useConversationsStore } from "@/stores/conversations";
 import { isCustomerPortal } from "@/utils";
 
 defineProps<{
@@ -76,4 +77,5 @@ defineProps<{
 }>();
 
 const comms = useCommsStore();
+const conversations = useConversationsStore();
 </script>
